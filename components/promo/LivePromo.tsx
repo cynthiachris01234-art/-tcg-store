@@ -33,9 +33,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 function Countdown({ endsAt, now }: { endsAt: string; now: number }) {
   const { h, m, s } = parts(Date.parse(endsAt) - now);
+  const d = Math.floor(h / 24);
   return (
     <span className="font-mono tabular-nums font-black">
-      {pad(h)}:{pad(m)}:{pad(s)}
+      {d > 0 && `${d}d `}{pad(h % 24)}:{pad(m)}:{pad(s)}
     </span>
   );
 }
@@ -60,14 +61,14 @@ export function FlashSaleBanner() {
   const sale = currentFlashSale(now);
   if (!sale) return null;
   return (
-    <Link href="/shop"
+    <Link href={sale.href ?? '/shop'}
       className="block bg-gradient-to-r from-red-600 via-red-500 to-orange-500 text-white hover:brightness-110 transition">
       <div className="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm text-center">
         <span className="flex items-center gap-1 font-extrabold uppercase tracking-wide">
           <Zap className="w-4 h-4 fill-white" /> {sale.title}
         </span>
         <span>
-          Sale price <strong>${sale.price.toFixed(0)}</strong> — today only
+          {sale.tagline ?? <>Sale price <strong>${(sale.price ?? 0).toFixed(0)}</strong> — today only</>}
         </span>
         <span className="bg-black/25 rounded-md px-2 py-0.5">
           Ends in <Countdown endsAt={sale.endsAt} now={now} />
@@ -77,23 +78,32 @@ export function FlashSaleBanner() {
   );
 }
 
+/** "Starts in" / "Ends in" countdown for one sale, for campaign pages. */
+export function SaleCountdown({ startsAt, endsAt }: { startsAt: string; endsAt: string }) {
+  const now = useNow();
+  if (now == null) return null;
+  if (now < Date.parse(startsAt)) return <span>Starts in <Countdown endsAt={startsAt} now={now} /></span>;
+  if (now <= Date.parse(endsAt)) return <span>Ends in <Countdown endsAt={endsAt} now={now} /></span>;
+  return <span>This sale has ended</span>;
+}
+
 /** Product-page box: flash countdown + multi-buy and free-gift reminders. */
 export function ProductPromos({ product }: { product: Pick<Product, 'id' | 'our_price_usd' | 'product_type'> }) {
   const now = useNow();
-  const sale = now == null ? null : activeFlashSale(product.id, now);
+  const active = now == null ? null : activeFlashSale(product, now);
   const multi = MULTI_BUY.types.includes(product.product_type);
   return (
     <div className="space-y-2">
-      {sale && now != null && (
+      {active && now != null && (
         <div className="rounded-xl border border-red-500/50 bg-red-500/10 px-4 py-3">
           <p className="text-red-400 font-extrabold text-sm tracking-wide flex items-center gap-1.5">
-            <Zap className="w-4 h-4 fill-red-400" /> {sale.title.toUpperCase()}
+            <Zap className="w-4 h-4 fill-red-400" /> {active.sale.title.toUpperCase()}
           </p>
           <p className="text-white text-sm mt-1">
-            Save ${(product.our_price_usd - sale.price).toFixed(2)} — sale ends in{' '}
-            <span className="text-red-300"><Countdown endsAt={sale.endsAt} now={now} /></span>
+            Save ${(product.our_price_usd - active.price).toFixed(2)} — sale ends in{' '}
+            <span className="text-red-300"><Countdown endsAt={active.sale.endsAt} now={now} /></span>
           </p>
-          <p className="text-muted text-xs mt-0.5">Price goes back to ${product.our_price_usd.toFixed(2)} at midnight (New York time).</p>
+          <p className="text-muted text-xs mt-0.5">Price goes back to ${product.our_price_usd.toFixed(2)} when the sale ends.</p>
         </div>
       )}
       {multi && (

@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: '%s | Apex TCG',
   },
   description:
-    'Buy 100% sealed Pokémon, One Piece, Magic: The Gathering, and Yu-Gi-Oh! booster boxes and cases in English, Japanese, and Korean. Based in New York.',
+    'Buy 100% sealed Pokémon, One Piece, Magic: The Gathering, and Yu-Gi-Oh! booster boxes and cases in English, Japanese, and Korean. Fast, insured worldwide shipping.',
   keywords: [
     'pokemon booster box', 'buy sealed pokemon boxes', 'one piece tcg booster box',
     'mtg booster box', 'yugioh booster box', 'japanese pokemon box',
@@ -83,19 +83,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <JsonLd data={{
           '@context': 'https://schema.org',
-          '@type': 'Store',
+          '@type': 'OnlineStore',
           name: 'Apex TCG',
           url: 'https://apextcg.shop',
           logo: 'https://apextcg.shop/logo.png',
           description: 'Sealed Pokémon, One Piece, MTG, and Yu-Gi-Oh! booster boxes and cases.',
-          address: {
-            '@type': 'PostalAddress',
-            streetAddress: '447 Broadway',
-            addressLocality: 'New York',
-            addressRegion: 'NY',
-            postalCode: '10013',
-            addressCountry: 'US',
-          },
           contactPoint: {
             '@type': 'ContactPoint',
             telephone: '+1-332-272-8148',
@@ -110,7 +102,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           ],
           priceRange: '$$',
           currenciesAccepted: 'USD',
-          paymentAccepted: 'Wise, Venmo, Apple Pay',
+          paymentAccepted: 'Bold',
         }} />
         <CurrencyProvider>
           <CartProvider>

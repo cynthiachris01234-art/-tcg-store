@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
 
 const WHATSAPP = '13322728148';
-const LABELS: Record<string, string> = { wise: 'Wise', venmo: 'Venmo', applepay: 'Apple Pay' };
+const LABELS: Record<string, string> = { wise: 'Wise', venmo: 'Venmo', cashapp: 'Cash App', zelle: 'Zelle' };
 
 // Big "Confirm on WhatsApp" step after placing an order. The message is typed
 // in for the customer: order number, items, total and payment method.

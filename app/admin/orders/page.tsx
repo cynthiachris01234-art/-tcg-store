@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { loadOrders, clearOrders, type StoredOrder } from '@/lib/orders';
-import { Package, Trash2, ChevronDown, ChevronUp, ShoppingBag, ArrowLeft, RefreshCw } from 'lucide-react';
+import { Package, Trash2, ChevronDown, ChevronUp, ShoppingBag, ArrowLeft, RefreshCw, ExternalLink } from 'lucide-react';
 import { BRAND_META } from '@/lib/brands';
 import type { Brand, ProductType } from '@/types';
 
@@ -101,9 +101,16 @@ function OrderRow({ order }: { order: StoredOrder }) {
                   <div className="mt-2 pt-2 border-t border-bg-border flex items-center gap-2">
                     <span className="text-accent text-xs font-bold uppercase tracking-widest">Payment:</span>
                     <span className="text-white text-xs font-semibold">
-                      {({ whop: 'Card / Apple Pay (Whop)', card: 'Credit / Debit Card', stripe: 'Card (Stripe)', kkiapay: 'Kkiapay', melio: 'Melio (card/bank)', wise: 'Wise Transfer', applepay: 'Apple Pay', cashapp: 'Cash App', venmo: 'Venmo', chime: 'Chime', paypal: 'PayPal', telegram: 'Telegram', bank: 'Bank Transfer / Wire', btc: 'Bitcoin (BTC)', usdt: 'USDT (Tether)' } as Record<string,string>)[order.paymentMethod] ?? order.paymentMethod}
+                      {({ whop: 'Card / Apple Pay (Whop)', card: 'Credit / Debit Card', stripe: 'Card (Stripe)', bold: 'Card (Bold)', kkiapay: 'Kkiapay', melio: 'Melio (card/bank)', wise: 'Wise Transfer', applepay: 'Apple Pay', cashapp: 'Cash App', venmo: 'Venmo', zelle: 'Zelle', chime: 'Chime', paypal: 'PayPal', telegram: 'Telegram', bank: 'Bank Transfer / Wire', btc: 'Bitcoin (BTC)', usdt: 'USDT (Tether)' } as Record<string,string>)[order.paymentMethod] ?? order.paymentMethod}
                     </span>
                   </div>
+                )}
+                {(order.paymentMethod === 'bold' || order.customer.bold_transaction) && (
+                  <a href="https://panel.bold.co/panel/online-payments" target="_blank" rel="noopener noreferrer"
+                    className="mt-2 inline-flex items-center gap-1 text-accent text-xs hover:underline">
+                    <ExternalLink className="w-3 h-3" />
+                    Open in Bold{order.customer.bold_transaction ? ` · ${order.customer.bold_transaction}` : ''}
+                  </a>
                 )}
               </div>
             </div>
@@ -304,7 +311,7 @@ export default function AdminOrdersPage() {
           New orders arrive here and on your WhatsApp. Card orders (Stripe) are paid instantly — check the{' '}
           <span className="text-white font-semibold">Payments</span> tab for card transactions. For manual orders,
           send the customer their payment details via{' '}
-          <span className="text-white font-semibold">Wise, Apple Pay, or Cash App</span>, then mark them as paid once received.
+          <span className="text-white font-semibold">Wise, Venmo, Cash App, or Zelle</span>, then mark them as paid once received.
         </p>
       </div>
     </div>

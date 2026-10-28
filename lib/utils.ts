@@ -28,8 +28,9 @@ export function daysUntil(dateString: string): number {
 // A product whose release date is still in the future and that is NOT offered
 // as a pre-order is "Coming Soon": visible, but not orderable. It unlocks on its
 // own once the release date arrives — no manual change needed.
-export function isComingSoon(p: { release_date?: string; is_pre_order?: boolean }): boolean {
-  if (p.is_pre_order || !p.release_date) return false;
+// Early stock (in hand before release) is orderable right away.
+export function isComingSoon(p: { release_date?: string; is_pre_order?: boolean; early_stock?: boolean }): boolean {
+  if (p.is_pre_order || p.early_stock || !p.release_date) return false;
   return p.release_date > new Date().toISOString().slice(0, 10);
 }
 

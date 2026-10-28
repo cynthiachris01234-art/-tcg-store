@@ -23,11 +23,11 @@ const FAQS = [
   },
   {
     q: 'What payment methods do you accept?',
-    a: 'At checkout you will see the payment options available: PayPal (charged instantly), or Wise, Venmo and Apple Pay — for those, you confirm your order on WhatsApp and we reply with the payment details.',
+    a: 'Checkout accepts Bold. You pay by card in US dollars, and the order is confirmed once that payment is captured.',
   },
   {
     q: 'How does ordering work?',
-    a: 'Add your items to the cart, enter your shipping details at checkout, then tap "Confirm my order on WhatsApp" and we send you the payment details there. You will see a confirmation page straight away, and your order ships within 1–2 business days with tracking.',
+    a: 'Add your items to the cart, enter your shipping details at checkout, and pay with Bold. Once the payment is confirmed, the order ships within 1–2 business days with tracking.',
   },
   {
     q: 'Do you offer a discount on cases?',
@@ -52,10 +52,6 @@ const FAQS = [
   {
     q: 'What is the return policy?',
     a: 'If your order arrives damaged or incorrect, contact us within 7 days and we will arrange a replacement or refund. We do not accept returns on opened products. See our Returns page for full details.',
-  },
-  {
-    q: 'Where is Apex TCG located?',
-    a: 'We are based in New York, NY (447 Broadway, New York, NY 10013) and ship globally.',
   },
 ];
 

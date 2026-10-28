@@ -17,9 +17,10 @@ function db() {
 
 export interface PendingCheckout {
   orderId: string;
-  method?: 'paypal' | 'stripe';
+  method?: 'paypal' | 'stripe' | 'bachs' | 'bold';
   paypalOrderId?: string;
   stripeSessionId?: string;
+  bachsCheckoutId?: string;
   country: string;
   customer: {
     name?: string;
@@ -51,6 +52,7 @@ export async function savePendingCheckout(p: PendingCheckout) {
       country: p.customer.country || p.country,
       ...(p.paypalOrderId ? { paypal_order: p.paypalOrderId } : {}),
       ...(p.stripeSessionId ? { stripe_session: p.stripeSessionId } : {}),
+      ...(p.bachsCheckoutId ? { bachs_checkout: p.bachsCheckoutId } : {}),
     },
     items: p.items,
     subtotal_usd: p.subtotal,
@@ -81,11 +83,55 @@ export async function forgetPendingCheckout(orderId: string) {
   await supabase.from('store_orders').delete().eq('id', orderId).eq('status', 'checkout_started');
 }
 
+export async function getPendingCheckout(orderId: string): Promise<PendingCheckout | null> {
+  const supabase = db();
+  if (!supabase || !orderId.startsWith('APX-')) return null;
+  const { data: row } = await supabase.from('store_orders').select('*').eq('id', orderId).maybeSingle();
+  if (!row) return null;
+  const customer = row.customer ?? {};
+  return {
+    orderId: row.id,
+    method: row.payment_method,
+    country: customer.country || 'US',
+    customer,
+    items: row.items ?? [],
+    subtotal: Number(row.subtotal_usd) || 0,
+    discount: Number(row.discount_usd) || 0,
+    shipping: Number(row.shipping_usd) || 0,
+    total: Number(row.total_usd) || 0,
+  };
+}
+
 async function paypalStillOpen(paypalOrderId: string): Promise<boolean> {
   if (!paypalConfigured() || !paypalOrderId) return true;
   try {
     const order = await paypalApi(`/v2/checkout/orders/${paypalOrderId}`);
     return order?.status !== 'COMPLETED';
+  } catch {
+    return true;
+  }
+}
+
+async function bachsStillOpen(checkoutId?: string): Promise<boolean> {
+  if (!checkoutId) return true;
+  try {
+    const { bachsApi, bachsConfigured } = await import('@/lib/bachs');
+    if (!bachsConfigured()) return true;
+    const session = await bachsApi(`/v1/checkout-sessions/${checkoutId}`);
+    const charge = String(session?.charge?.status ?? '').toLowerCase();
+    return session?.payment_status !== 'succeeded' && charge !== 'succeeded';
+  } catch {
+    return true;
+  }
+}
+
+async function boldStillOpen(orderId: string, method?: string): Promise<boolean> {
+  if (method !== 'bold') return true;
+  try {
+    const { boldVoucher, boldConfigured } = await import('@/lib/bold');
+    if (!boldConfigured()) return true;
+    const voucher = await boldVoucher(orderId);
+    return String(voucher?.payment_status ?? '').toUpperCase() !== 'APPROVED';
   } catch {
     return true;
   }
@@ -114,6 +160,8 @@ export async function remindPendingCheckout(orderId: string, force = false) {
   if (!force && !(age > WAIT_MS)) return { skipped: 'too soon' };
   if (!(await paypalStillOpen(customer.paypal_order))) return { skipped: 'paid at paypal' };
   if (!(await stripeStillOpen(customer.stripe_session))) return { skipped: 'paid at stripe' };
+  if (!(await bachsStillOpen(customer.bachs_checkout))) return { skipped: 'paid at bachs' };
+  if (!(await boldStillOpen(row.id, row.payment_method))) return { skipped: 'paid at bold' };
 
   const items = (row.items ?? []).map((i: any) => ({
     productId: i.productId ?? i.sku ?? i.product_id,

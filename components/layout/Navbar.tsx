@@ -15,7 +15,10 @@ const NAV_LINKS = [
   { href: '/special-sets', label: '⭐ Special Sets' },
   { href: '/cases',        label: 'Cases' },
   { href: '/releases',     label: 'New Releases' },
-  { href: '/deals',        label: '🔥 Deals' },
+  { href: '/release-week', label: 'Release Week' },
+  { href: '/most-wanted',  label: 'Most Wanted Sale' },
+  { href: '/deals',        label: '🔥 Bulk Deals' },
+  { href: '/wholesale',    label: 'B2B / Wholesale' },
 ];
 
 function ApexLogo({ className }: { className?: string }) {

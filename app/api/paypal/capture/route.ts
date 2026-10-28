@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { recordOrder, rebuildOrderPricing } from '@/lib/orderRecord';
 import { paypalApi, paypalConfigured } from '@/lib/paypal';
+import { audPerUsd } from '@/lib/fx';
 import { forgetPendingCheckout } from '@/lib/pendingCheckout';
 import { envOff } from '@/lib/env';
 
@@ -46,11 +47,18 @@ export async function POST(req: NextRequest) {
     const freeShipping = Number(unit.amount?.breakdown?.shipping?.value ?? 1) === 0;
     const at = Date.parse(ppOrder.create_time ?? '') || undefined;
     const paid = Number(capture.amount?.value ?? 0);
+    const currency = capture.amount?.currency_code;
 
     // The amount PayPal took must cover what this cart costs.
     const expected = rebuildOrderPricing(items, country, { at, freeShipping }).total;
-    if (capture.amount?.currency_code !== 'USD' || paid + 0.01 < expected) {
-      console.error(`PayPal amount mismatch for ${orderId}: paid ${paid}, expected ${expected}`);
+    let paidUsd = paid;
+    if (currency === 'AUD') paidUsd = paid / await audPerUsd();
+    else if (currency !== 'USD') {
+      return NextResponse.json({ error: 'Payment amount does not match this order. Please contact us.' }, { status: 400 });
+    }
+    // Allow a little room for the AUD rate moving between checkout and capture.
+    if (paidUsd + Math.max(1, expected * 0.03) < expected) {
+      console.error(`PayPal amount mismatch for ${orderId}: paid ${paid} ${currency}, expected ${expected} USD`);
       return NextResponse.json({ error: 'Payment amount does not match this order. Please contact us.' }, { status: 400 });
     }
 
@@ -70,7 +78,7 @@ export async function POST(req: NextRequest) {
       paypal_capture: capture.id,
       paypal_payer:   ppOrder.payer?.email_address,
       paypal_payee:   unit.payee?.merchant_id,   // which PayPal account was paid
-      amount_paid_usd: paid,
+      amount_paid_usd: +paidUsd.toFixed(2),
     };
 
     await forgetPendingCheckout(orderId);

@@ -5,11 +5,32 @@
 // Values pasted into Vercel can pick up stray spaces, quotes or line breaks
 // (e.g. when entered from PowerShell), which PayPal then rejects. Clean them.
 const clean = (v?: string) => (v ?? '').replace(/^[\s"']+|[\s"']+$/g, '');
-const CLIENT_ID = () => clean(process.env.PAYPAL_CLIENT_ID);
-const CLIENT_SECRET = () => clean(process.env.PAYPAL_CLIENT_SECRET);
-export const paypalMerchantId = () => clean(process.env.PAYPAL_MERCHANT_ID);
+// Bracket access so Next does not bake an old key into the build.
+const env = (name: string) => clean(process.env[name]);
+const CLIENT_ID = () => env('PAYPAL_CLIENT_ID');
+const CLIENT_SECRET = () => env('PAYPAL_CLIENT_SECRET');
+export const paypalMerchantId = () => env('PAYPAL_MERCHANT_ID');
 
-const ENV  = (clean(process.env.PAYPAL_ENV) || 'live').toLowerCase();
+// Merchant id of the account that owns the API keys. That account is who gets
+// paid. A stored PAYPAL_MERCHANT_ID can be a previous account, so never use it
+// to choose the payee.
+let accountMerchant: { id: string; exp: number } | null = null;
+export async function paypalAccountMerchantId(): Promise<string> {
+  if (accountMerchant && Date.now() < accountMerchant.exp) return accountMerchant.id;
+  try {
+    const info = await paypalApi('/v1/identity/oauth2/userinfo?schema=paypalv1.1');
+    const id = clean(info?.payer_id);
+    if (id) {
+      accountMerchant = { id, exp: Date.now() + 60 * 60 * 1000 };
+      return id;
+    }
+  } catch {
+    // Some apps can't read identity. Fall back to the configured id for labels only.
+  }
+  return paypalMerchantId();
+}
+
+const ENV  = (env('PAYPAL_ENV') || 'live').toLowerCase();
 export const PAYPAL_BASE = ENV === 'sandbox' ? 'https://api-m.sandbox.paypal.com' : 'https://api-m.paypal.com';
 
 export const paypalConfigured = () => !!(CLIENT_ID() && CLIENT_SECRET());

@@ -21,6 +21,7 @@ export interface PricingOptions {
 
 export function rebuildOrderPricing(rawItems: any[], country: string, opts: PricingOptions = {}) {
   const at = opts.at ?? Date.now();
+  const dest = (country || '').toUpperCase();
   let subtotal = 0;
   let hasCase = false;
   const shipItems: ShipItem[] = [];
@@ -33,7 +34,13 @@ export function rebuildOrderPricing(rawItems: any[], country: string, opts: Pric
     // Use current catalog price/details when the product is known; fall back to
     // the client-supplied values only for products no longer in the catalog.
     const unitPrice   = current ? priceOf(current, at) : (i.unitPrice ?? i.unit_price_usd ?? 0);
-    const setName     = current ? current.set_name      : (i.setName   ?? i.set_name   ?? '');
+    // Bulk lots carry their contents in the name, so order alerts and the
+    // admin order list show exactly what to pack.
+    const setName     = current
+      ? (current.lot_items?.length
+          ? `${current.set_name} [contains: ${current.lot_items.map(x => `${x.qty ?? 1}× ${x.name}`).join('; ')}]`
+          : current.set_name)
+      : (i.setName   ?? i.set_name   ?? '');
     const brand       = current ? current.brand         : (i.brand     ?? '');
     const language    = current ? current.language      : (i.language  ?? '');
     const productType = current ? current.product_type  : (i.productType ?? i.product_type ?? '');
@@ -42,7 +49,13 @@ export function rebuildOrderPricing(rawItems: any[], country: string, opts: Pric
 
     subtotal += lineTotal;
     if (productType === 'case') hasCase = true;
-    shipItems.push({ product_type: productType, quantity });
+    const flatRate = current?.ship_country?.[dest];
+    shipItems.push({
+      product_type: productType,
+      quantity,
+      units: current?.ship_units,
+      ...(flatRate != null ? { flatUsd: flatRate, lineUsd: lineTotal } : {}),
+    });
 
     return { productId, setName, brand, language, productType, imageUrl, quantity, unitPrice, total: lineTotal };
   });

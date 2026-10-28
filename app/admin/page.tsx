@@ -6,6 +6,7 @@ import { loadOrders } from '@/lib/orders';
 import { MOCK_PRODUCTS } from '@/lib/mock-data';
 import { BRAND_META } from '@/lib/brands';
 import type { Brand } from '@/types';
+import { BoldPayments } from '@/components/admin/BoldPayments';
 import { PayPalPayments } from '@/components/admin/PayPalPayments';
 import {
   Package, ShoppingBag, DollarSign, TrendingUp,
@@ -51,6 +52,7 @@ export default function AdminDashboard() {
         <p className="text-muted text-sm mt-1">Welcome back — here's what's happening in your store.</p>
       </div>
 
+      <BoldPayments />
       <PayPalPayments />
 
       {/* Stats */}

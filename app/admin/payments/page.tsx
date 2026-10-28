@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { BoldPayments } from '@/components/admin/BoldPayments';
 import { PayPalPayments } from '@/components/admin/PayPalPayments';
 import {
   CreditCard, RefreshCw, ArrowLeft, CheckCircle2,
@@ -116,7 +117,7 @@ export default function AdminPaymentsPage() {
           </Link>
           <div>
             <h1 className="text-3xl font-bold text-white">Payments</h1>
-            <p className="text-muted text-sm mt-0.5">PayPal transactions and card payments</p>
+            <p className="text-muted text-sm mt-0.5">Bold, PayPal, and card payments</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -133,6 +134,8 @@ export default function AdminPaymentsPage() {
           </button>
         </div>
       </div>
+
+      <BoldPayments />
 
       {/* PayPal */}
       <PayPalPayments />

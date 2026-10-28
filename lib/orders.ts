@@ -18,6 +18,7 @@ export interface StoredOrder {
     state: string;
     postal_code: string;
     country: string;
+    bold_transaction?: string;
   };
   items: Array<{
     productId: string;

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { paypalApi, paypalConfigured, paypalMerchantId } from '@/lib/paypal';
+import { paypalApi, paypalConfigured, paypalAccountMerchantId } from '@/lib/paypal';
+import { audPerUsd } from '@/lib/fx';
 import { sweepAbandonedCheckouts } from '@/lib/pendingCheckout';
 
 // Paid PayPal orders from our own order list. PayPal's transaction history
@@ -25,7 +26,7 @@ async function recentPayPalOrders(sinceIso: string) {
   if (error) console.error('PayPal order lookup:', error.message);
   return (data ?? []).filter((o: any) => {
     const c = o.customer ?? {};
-    return o.payment_method === 'paypal' || c.payment_method === 'paypal' || c.paypal_capture;
+    return o.payment_method === 'paypal' || c.payment_method === 'paypal' || c.paypal_capture || c.paypal_order;
   });
 }
 
@@ -117,17 +118,19 @@ export async function GET(req: NextRequest) {
     // Add store orders PayPal hasn't listed yet (matched on the capture id).
     const listed = new Set(transactions.map((t: any) => t.id));
     const listedOrders = new Set(transactions.map((t: any) => t.orderId).filter(Boolean));
-    const currentMerchant = paypalMerchantId();
+    const currentMerchant = await paypalAccountMerchantId();
     for (const o of await recentPayPalOrders(new Date(now - days * 864e5).toISOString())) {
       const c = o.customer ?? {};
       if ((c.paypal_capture && listed.has(c.paypal_capture)) || listedOrders.has(o.id)) continue;
-      // Orders from before payee tracking went to the previous PayPal account.
-      const payee = c.paypal_payee || 'NCHBGFJGXSUVQ';
-      const previousAccount = !!currentMerchant && payee !== currentMerchant;
+      // Only a stored payee from a different merchant is a previous account.
+      // Orders with no payee still belong in this list.
+      const payee = c.paypal_payee || '';
+      const previousAccount = !!payee && !!currentMerchant && payee !== currentMerchant;
       const amount = Number(c.amount_paid_usd ?? o.total_usd ?? 0);
+      const paid = o.status === 'paid';
       transactions.push({
-        id: c.paypal_capture || o.id, date: o.created_at, type: 'Payment', code: 'APEX',
-        status: o.status === 'paid' ? 'Completed' : 'Pending', amount, fee: 0, net: amount, currency: 'USD',
+        id: c.paypal_capture || o.id, date: o.created_at, type: paid ? 'Payment' : 'Checkout', code: 'APEX',
+        status: paid ? 'Completed' : 'Checkout started', amount, fee: 0, net: amount, currency: 'USD',
         orderId: o.id, fromApex: true,
         payerName: c.name ?? null, payerEmail: c.paypal_payer ?? c.email ?? null,
         note: previousAccount ? 'Paid to a previous PayPal account' : 'From your order records',
@@ -136,8 +139,10 @@ export async function GET(req: NextRequest) {
     }
     transactions.sort((a: any, b: any) => String(b.date).localeCompare(String(a.date)));
 
-    const payments = transactions.filter((t: any) => t.type === 'Payment' && t.amount > 0 && t.currency === 'USD');
-    const balance = await paypalApi('/v1/reporting/balances?currency_code=USD').catch(() => ({ balances: [] }));
+    const audRate = await audPerUsd();
+    const asUsd = (t: any) => t.currency === 'AUD' ? t.amount / audRate : t.currency === 'USD' ? t.amount : 0;
+    const payments = transactions.filter((t: any) => t.type === 'Payment' && t.amount > 0 && (t.currency === 'USD' || t.currency === 'AUD'));
+    const balance = await paypalApi('/v1/reporting/balances').catch(() => ({ balances: [] }));
 
     return NextResponse.json({
       configured: true,
@@ -154,11 +159,11 @@ export async function GET(req: NextRequest) {
       })),
       meta: {
         // Totals cover the current PayPal account only.
-        received: +payments.filter((t: any) => !t.previousAccount).reduce((s: number, t: any) => s + t.amount, 0).toFixed(2),
-        fees: +payments.reduce((s: number, t: any) => s + t.fee, 0).toFixed(2),
+        received: +payments.filter((t: any) => !t.previousAccount).reduce((s: number, t: any) => s + asUsd(t), 0).toFixed(2),
+        fees: +payments.reduce((s: number, t: any) => s + (t.currency === 'AUD' ? t.fee / audRate : t.fee), 0).toFixed(2),
         count: payments.filter((t: any) => !t.previousAccount).length,
         apexCount: payments.filter((t: any) => t.fromApex && !t.previousAccount).length,
-        apexReceived: +payments.filter((t: any) => t.fromApex && !t.previousAccount).reduce((s: number, t: any) => s + t.amount, 0).toFixed(2),
+        apexReceived: +payments.filter((t: any) => t.fromApex && !t.previousAccount).reduce((s: number, t: any) => s + asUsd(t), 0).toFixed(2),
         refunds: +transactions.filter((t: any) => t.type === 'Refund').reduce((s: number, t: any) => s + t.amount, 0).toFixed(2),
       },
     });

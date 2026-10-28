@@ -11,6 +11,8 @@ import { StockBadge } from '@/components/ui/StockBadge';
 import { useCart } from '@/lib/cart';
 import { cn, isComingSoon, shortDate } from '@/lib/utils';
 import { useState } from 'react';
+import { LotCollage } from './LotCollage';
+import { lotResale } from '@/lib/bulkLots';
 import { useLivePrice } from '@/components/promo/LivePromo';
 
 interface Props {
@@ -42,11 +44,21 @@ export function ProductCard({ product, className, priority = false }: Props) {
             🔥 PROMO
           </span>
         )}
+        {product.early_stock && product.stock_quantity > 0 && (
+          <span className="badge bg-accent text-black border border-accent font-extrabold tracking-wide">
+            EARLY RELEASE
+          </span>
+        )}
         {product.is_pre_order && (
           <span className="badge bg-accent/20 text-accent border border-accent/40">PRE-ORDER</span>
         )}
         {product.product_type === 'case' && (
           <span className="badge bg-mtg-gold/20 text-mtg-gold border border-mtg-gold/30">CASE</span>
+        )}
+        {product.product_type === 'bulk_lot' && (
+          <span className="badge bg-green-500/20 text-green-300 border border-green-500/30">
+            {(product.lot_tag ?? 'Bulk lot').toUpperCase()} · {product.lot_items?.reduce((s, x) => s + (x.qty ?? 1), 0) ?? 0} ITEMS
+          </span>
         )}
         {product.product_type === 'upc' && (
           <span className="badge bg-purple-500/20 text-purple-300 border border-purple-500/30">UPC</span>
@@ -79,7 +91,9 @@ export function ProductCard({ product, className, priority = false }: Props) {
           <span className="badge bg-amber-500/20 text-amber-300 border border-amber-500/30">B&amp;B</span>
         )}
         {product.product_type === 'single_card' && (
-          <span className="badge bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">SINGLE</span>
+          <span className="badge bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+            {product.grade ? `${product.grading_company ?? ''} ${product.grade.replace(/^GEM MT\s*/i, '')}`.trim() : 'SINGLE'}
+          </span>
         )}
         {product.product_type !== 'single_card' && (
           <span className="badge bg-success/10 text-success border border-success/20">SEALED</span>
@@ -94,6 +108,14 @@ export function ProductCard({ product, className, priority = false }: Props) {
       {/* Product image */}
       <Link href={`/product/${product.slug}`}>
         <div className="relative aspect-[3/4] bg-bg overflow-hidden">
+          {product.lot_items?.length ? (
+            <LotCollage
+              images={product.lot_items.flatMap(x => Array(x.qty ?? 1).fill(x.image ?? ''))}
+              max={9}
+              className="pt-16"
+              label={`${product.lot_items.reduce((s, x) => s + (x.qty ?? 1), 0)} items · ${product.lot_set_count ?? ''} ${product.lot_set_count === 1 ? 'set' : 'sets'}`}
+            />
+          ) : (
           <Image
             src={imgSrc}
             alt={`${product.set_name} ${product.product_type === 'case' ? 'Case' : 'Booster Box'}`}
@@ -107,6 +129,7 @@ export function ProductCard({ product, className, priority = false }: Props) {
       )}`
     )}
           />
+          )}
           {/* Shine overlay */}
           <div className="absolute inset-0 bg-card-shine opacity-0 group-hover:opacity-100 transition-opacity" />
         </div>
@@ -136,8 +159,10 @@ export function ProductCard({ product, className, priority = false }: Props) {
                 product.card_number ? `#${product.card_number}` : null,
                 product.rarity,
               ].filter(Boolean).join(' · ')
+            : product.product_type === 'bulk_lot'
+            ? `Resale value $${lotResale(product).resale.toFixed(0)} · est. gain +$${lotResale(product).gain.toFixed(0)}`
             : `${product.set_code} · ${
-                product.product_type === 'case'               ? 'Case (6 Boxes)' :
+                product.product_type === 'case'               ? `Case (${product.box_count ?? 6} Boxes)` :
                 product.product_type === 'etb'                ? 'Elite Trainer Box' :
                 product.product_type === 'upc'                ? 'Ultra Premium Collection' :
                 product.product_type === 'spc'                ? 'Super Premium Collection' :
@@ -154,7 +179,7 @@ export function ProductCard({ product, className, priority = false }: Props) {
         </p>
 
         {/* Stock */}
-        <StockBadge quantity={product.stock_quantity} isPreOrder={product.is_pre_order} releaseDate={product.release_date} />
+        <StockBadge quantity={product.stock_quantity} isPreOrder={product.is_pre_order} releaseDate={product.release_date} earlyStock={product.early_stock} />
 
         {/* Price */}
         <PriceTag

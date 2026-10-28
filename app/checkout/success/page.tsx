@@ -4,6 +4,8 @@ import { MELIO_PAY_URL } from '@/lib/payments';
 import { CopyValue } from '@/components/ui/CopyValue';
 import { StripeConfirm } from '@/components/checkout/StripeConfirm';
 import { PayPalConfirm } from '@/components/checkout/PayPalConfirm';
+import { BachsConfirm } from '@/components/checkout/BachsConfirm';
+import { BoldConfirm } from '@/components/checkout/BoldConfirm';
 import { WhatsAppConfirm } from '@/components/checkout/WhatsAppConfirm';
 
 export const metadata = { title: 'Order Confirmed — Apex TCG' };
@@ -15,22 +17,26 @@ const METHOD_LABELS: Record<string, { icon: string; label: string; detail: strin
   stripe:   { icon: '💳', label: 'Card / Apple Pay / Google Pay', detail: 'Paid securely through Stripe', isPaid: true },
   melio:    { icon: '💳', label: 'Melio',                detail: 'Finish your payment on Melio using the button below' },
   wise:     { icon: '🌍', label: 'Wise Transfer',        detail: 'We\'ll send our Wise account details' },
+  venmo:    { icon: '💙', label: 'Venmo',                detail: 'We\'ll send you our Venmo' },
   applepay: { icon: '🍎', label: 'Apple Pay',            detail: 'We\'ll send you an Apple Pay payment request' },
   cashapp:  { icon: '💵', label: 'Cash App',             detail: 'We\'ll send you our $Cashtag' },
+  zelle:    { icon: '💜', label: 'Zelle',                detail: 'We\'ll send you our Zelle details' },
   paypal:   { icon: '🅿️', label: 'PayPal',              detail: 'Paid securely through PayPal', isPaid: true },
+  bachs:    { icon: '💳', label: 'Bachs',               detail: 'Paid securely through Bachs', isPaid: true },
+  bold:     { icon: '💳', label: 'Bold',                detail: 'Paid securely by card through Bold', isPaid: true },
 };
 
 export default function OrderSuccessPage({
   searchParams,
 }: {
-  searchParams: { order?: string; method?: string; amt?: string; session_id?: string; token?: string };
+  searchParams: { order?: string; method?: string; amt?: string; session_id?: string; token?: string; checkout_id?: string };
 }) {
   const method = searchParams.method ?? 'wise';
   const info   = METHOD_LABELS[method] ?? METHOD_LABELS.wise;
   const isPaid = info.isPaid ?? false;
   const isMelio = method === 'melio';
   const isTelegram = method === 'telegram';
-  const isWhatsApp = ['wise', 'venmo', 'applepay'].includes(method);
+  const isWhatsApp = ['wise', 'venmo', 'cashapp', 'zelle'].includes(method);
   const telegramUrl = `https://t.me/apextcgshop?text=${encodeURIComponent(
     `Hi Apex TCG! I just placed order ${searchParams.order ?? ''}${searchParams.amt ? ` ($${searchParams.amt})` : ''} on apextcg.shop. How can I pay?`)}`;
   const amount = searchParams.amt;
@@ -94,6 +100,14 @@ export default function OrderSuccessPage({
       {/* Stripe — verify the payment and record the order */}
       {method === 'paypal' && searchParams.order && searchParams.token && (
         <PayPalConfirm orderId={searchParams.order} token={searchParams.token} />
+      )}
+
+      {method === 'bachs' && searchParams.order && searchParams.checkout_id && (
+        <BachsConfirm orderId={searchParams.order} checkoutId={searchParams.checkout_id} />
+      )}
+
+      {method === 'bold' && searchParams.order && (
+        <BoldConfirm orderId={searchParams.order} />
       )}
 
       {method === 'stripe' && searchParams.order && searchParams.session_id && (

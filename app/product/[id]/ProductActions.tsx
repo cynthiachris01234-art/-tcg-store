@@ -79,6 +79,16 @@ export function ProductActions({ product }: { product: Product }) {
         {added ? 'Added to cart' : isPreOrder ? 'Pre-Order Now' : 'Add to Cart'}
       </button>
 
+      {product.early_stock && inStock && (
+        <p className="flex items-start gap-2 text-xs text-muted leading-relaxed">
+          <Clock className="w-3.5 h-3.5 text-accent flex-shrink-0 mt-0.5" />
+          <span>
+            Early release — official release date is <strong className="text-white">{formatDate(product.release_date)}</strong>.
+            We have a few in hand now, so yours ships in 1–2 business days.
+          </span>
+        </p>
+      )}
+
       {isPreOrder && (
         <p className="flex items-start gap-2 text-xs text-muted leading-relaxed">
           <Clock className="w-3.5 h-3.5 text-accent flex-shrink-0 mt-0.5" />

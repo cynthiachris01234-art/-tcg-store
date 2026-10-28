@@ -66,6 +66,9 @@ const ZONE_RATES: Record<Zone, { base: number; perUnit: number; insurance: numbe
 export interface ShipItem {
   product_type: string;
   quantity: number;
+  units?: number;   // weight units for one item, when it differs from its type (e.g. bulk lots)
+  flatUsd?: number; // per-unit flat rate for this destination; replaces the formula for this line
+  lineUsd?: number; // merchandise value of a flat-rate line, kept out of the insurance add-on
 }
 
 export interface ShippingBreakdown {
@@ -84,15 +87,36 @@ export interface ShippingBreakdown {
 export function computeShipping(items: ShipItem[], subtotalUsd: number, country: string): ShippingBreakdown {
   const zone = zoneFor(country);
 
-  const weightUnits = items.reduce((sum, i) => sum + weightUnitsFor(i.product_type) * (i.quantity || 1), 0);
+  let flat = 0;
+  let flatValue = 0;
+  const rated: ShipItem[] = [];
+  for (const item of items) {
+    const qty = item.quantity || 1;
+    if (item.flatUsd != null && Number.isFinite(item.flatUsd)) {
+      flat += item.flatUsd * qty;
+      flatValue += item.lineUsd ?? 0;
+    } else {
+      rated.push(item);
+    }
+  }
+
+  const weightOf = (list: ShipItem[]) =>
+    list.reduce((sum, i) => sum + (i.units ?? weightUnitsFor(i.product_type)) * (i.quantity || 1), 0);
+  const weightUnits = weightOf(items);
 
   // Free domestic shipping over the threshold.
   if (zone === 'domestic' && subtotalUsd >= FREE_SHIPPING_THRESHOLD_USD) {
     return { zone, freeApplied: true, weightUnits, amount: 0 };
   }
 
+  // A quoted country rate is the whole charge for that line.
+  if (rated.length === 0) {
+    return { zone, freeApplied: false, weightUnits, amount: +flat.toFixed(2) };
+  }
+
   const rate = ZONE_RATES[zone];
-  const raw = rate.base + weightUnits * rate.perUnit + subtotalUsd * rate.insurance;
+  const insured = Math.max(0, subtotalUsd - flatValue);
+  const raw = rate.base + weightOf(rated) * rate.perUnit + insured * rate.insurance + flat;
   return { zone, freeApplied: false, weightUnits, amount: +raw.toFixed(2) };
 }
 

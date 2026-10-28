@@ -27,8 +27,8 @@ function flag(code: string) {
 }
 
 const PAY_LABELS: Record<string, string> = {
-  wise: 'Wise', applepay: 'Apple Pay',
-  cashapp: 'Cash App', paypal: 'PayPal', bank: 'Bank Transfer',
+  wise: 'Wise', venmo: 'Venmo', applepay: 'Apple Pay',
+  cashapp: 'Cash App', zelle: 'Zelle', paypal: 'PayPal', bank: 'Bank Transfer',
   btc: 'Bitcoin (BTC)', usdt: 'USDT (Tether)',
 };
 

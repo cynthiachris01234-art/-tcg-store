@@ -8,7 +8,7 @@ const serviceRoleKey  = process.env.SUPABASE_SERVICE_ROLE_KEY ?? '';
 
 // Payment methods customers can choose. Orders are placed on the site and
 // confirmed on WhatsApp, where the store sends the payment details.
-const MANUAL_METHODS = ['wise', 'venmo', 'applepay'];
+const MANUAL_METHODS = ['wise', 'venmo', 'cashapp', 'zelle'];
 
 function generateOrderId(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -23,7 +23,7 @@ function generateOrderId(): string {
 export async function POST(req: Request) {
   let body: any = null;
   try {
-    // Wise / Venmo / Apple Pay orders are on. Set MANUAL_ORDERS_ENABLED=false
+    // Wise / Venmo / Cash App / Zelle orders are on. Set MANUAL_ORDERS_ENABLED=false
     // to switch them off.
     if (envOff('MANUAL_ORDERS_ENABLED')) {
       return NextResponse.json({ ok: false, error: 'Ordering is paused right now. Please WhatsApp us.' }, { status: 403 });
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
     body = await req.json();
     const method = String(body.paymentMethod ?? '');
     if (!MANUAL_METHODS.includes(method)) {
-      return NextResponse.json({ ok: false, error: 'Please choose Wise, Venmo or Apple Pay.' }, { status: 400 });
+      return NextResponse.json({ ok: false, error: 'Please choose Wise, Venmo, Cash App or Zelle.' }, { status: 400 });
     }
     const c = body.customer ?? {};
     if (!c.name || !(c.email || c.phone) || !c.line1 || !c.city) {

@@ -35,7 +35,13 @@ function computeVerifiedTotal(
     if (!product) continue;
     subtotalCents += Math.round(product.our_price_usd * 100) * item.quantity;
     if (product.product_type === 'case') hasCase = true;
-    shipItems.push({ product_type: product.product_type, quantity: item.quantity });
+    const flat = product.ship_country?.[String(country).toUpperCase()];
+    shipItems.push({
+      product_type: product.product_type,
+      quantity: item.quantity,
+      units: product.ship_units,
+      ...(flat != null ? { flatUsd: flat, lineUsd: +(product.our_price_usd * item.quantity).toFixed(2) } : {}),
+    });
   }
 
   const discountCents = hasCase ? Math.round(subtotalCents * CASE_BUNDLE_RATE) : 0;

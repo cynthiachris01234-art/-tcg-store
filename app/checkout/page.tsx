@@ -1,18 +1,19 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { WhopCheckoutEmbed } from '@whop/checkout/react';
 import { useCart } from '@/lib/cart';
 import { useCurrency } from '@/lib/currency';
 import { Lock, ArrowLeft, CheckCircle2, CreditCard, Truck, ShieldCheck, Landmark, Wallet } from 'lucide-react';
 import { SiWise, SiCashapp, SiVenmo } from 'react-icons/si';
-import { FaApplePay, FaPaypal, FaTelegram } from 'react-icons/fa6';
+import { FaTelegram } from 'react-icons/fa6';
 import Link from 'next/link';
 import type { ProductType } from '@/types';
 import { computeShipping, FREE_SHIPPING_THRESHOLD_USD } from '@/lib/shipping';
 import { priceOf, comebackTokenExpiry, COMEBACK, meetsMinimum, minOrderMessage } from '@/lib/promos';
 import { CartPromoLines } from '@/components/promo/LivePromo';
+import { openBoldCheckout } from '@/lib/openBold';
 
 function typeLabel(t: ProductType): string {
   const map: Record<string, string> = {
@@ -54,12 +55,12 @@ function loadKkiapay(): Promise<void> {
   });
 }
 
-const PAYPAL_METHOD: PaymentMethod = {
-  id: 'paypal',
-  label: 'PayPal',
-  note: 'Log in to your PayPal account to pay — the total is filled in for you',
-  logo: <FaPaypal className="w-7 h-7 text-white" />,
-  bg: '#003087',
+const BOLD_METHOD: PaymentMethod = {
+  id: 'bold',
+  label: 'Bold',
+  note: 'Card in US dollars',
+  logo: <CreditCard className="w-6 h-6 text-white" />,
+  bg: '#121e6c',
 };
 
 const TELEGRAM_METHOD: PaymentMethod = {
@@ -88,11 +89,18 @@ const WHATSAPP_METHODS: PaymentMethod[] = [
     bg: '#008CFF',
   },
   {
-    id: 'applepay',
-    label: 'Apple Pay',
-    note: 'Pay with Apple Pay / Apple Cash — we send the request on WhatsApp',
-    logo: <FaApplePay className="w-9 h-9 text-white" />,
-    bg: '#111111',
+    id: 'cashapp',
+    label: 'Cash App',
+    note: 'Pay with Cash App — we send our $Cashtag on WhatsApp',
+    logo: <SiCashapp className="w-7 h-7 text-white" />,
+    bg: '#00D632',
+  },
+  {
+    id: 'zelle',
+    label: 'Zelle',
+    note: 'Pay with Zelle — we send our Zelle details on WhatsApp',
+    logo: <span className="text-white font-black text-xl leading-none">Z</span>,
+    bg: '#6D1ED4',
   },
 ];
 const WHATSAPP_METHOD_IDS = WHATSAPP_METHODS.map(m => m.id);
@@ -171,9 +179,18 @@ export default function CheckoutPage() {
   const { format } = useCurrency();
 
   const [form, setForm]           = useState<AddressForm>(EMPTY_FORM);
-  // Checkout is PayPal only (card / Wise / Venmo / Apple Pay are hidden).
-  const [payMethod, setPayMethod] = useState('paypal');
-  const PAYMENT_METHODS = [PAYPAL_METHOD];
+  const countryTouched = useRef(false);
+  // An Australian visitor starts on Australia, so checkout charges AUD.
+  useEffect(() => {
+    let cancel = false;
+    fetch('/api/geo').then(r => r.json()).then(d => {
+      if (cancel || countryTouched.current || d?.country !== 'AU') return;
+      setForm(f => f.country === 'US' ? { ...f, country: 'AU' } : f);
+    }).catch(() => {});
+    return () => { cancel = true; };
+  }, []);
+  const [payMethod, setPayMethod] = useState('bold');
+  const PAYMENT_METHODS = [BOLD_METHOD];
   const [loading, setLoading]     = useState(false);
   const [error, setError]         = useState('');
   const [whopSession, setWhopSession] = useState<{ sessionId: string; orderId: string } | null>(null);
@@ -199,7 +216,15 @@ export default function CheckoutPage() {
   // Shipping fee — scales with quantity, size, order value and destination.
   const shipping = useMemo(
     () => computeShipping(
-      cart.items.map(i => ({ product_type: i.product.product_type, quantity: i.quantity })),
+      cart.items.map(i => {
+        const flat = i.product.ship_country?.[form.country.toUpperCase()];
+        return {
+          product_type: i.product.product_type,
+          quantity: i.quantity,
+          units: i.product.ship_units,
+          ...(flat != null ? { flatUsd: flat, lineUsd: +(priceOf(i.product) * i.quantity).toFixed(2) } : {}),
+        };
+      }),
       cart.total_usd,
       form.country,
     ),
@@ -222,7 +247,9 @@ export default function CheckoutPage() {
     let pending: { id?: string } | null = null;
     try {
       pending = JSON.parse(localStorage.getItem('apex-pending-paypal') || 'null')
-        || JSON.parse(localStorage.getItem('apex-pending-stripe') || 'null');
+        || JSON.parse(localStorage.getItem('apex-pending-stripe') || 'null')
+        || JSON.parse(localStorage.getItem('apex-pending-bachs') || 'null')
+        || JSON.parse(localStorage.getItem('apex-pending-bold') || 'null');
     } catch {}
     if (!pending?.id) return;
     fetch('/api/pay/wallet-left', {
@@ -237,6 +264,7 @@ export default function CheckoutPage() {
   // Melio is the only payment method — nothing to detect.
 
   function update(key: keyof AddressForm, value: string) {
+    if (key === 'country') countryTouched.current = true;
     setForm((f) => ({ ...f, [key]: value }));
   }
 
@@ -344,24 +372,33 @@ export default function CheckoutPage() {
         return;
       }
 
-      if (payMethod === 'paypal') {
-        // PayPal hosts the approval page with the exact total; the order is
-        // recorded only after the payment is captured (success page).
-        const res = await fetch('/api/pay/wallet', {
+      if (payMethod === 'bold') {
+        const res = await fetch('/api/bold/checkout', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ cart, country: form.country, customer, comeback }),
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.url) throw new Error(data.error || 'Could not start PayPal');
+        if (!res.ok || !data.orderId || !data.integritySignature) throw new Error(data.error || 'Could not start Bold');
         const { saveOrder } = await import('@/lib/orders');
-        const order = saveOrder(data.orderId, cart, customer, 'awaiting_payment', 'paypal');
+        const order = saveOrder(data.orderId, cart, customer, 'awaiting_payment', 'bold');
         try {
-          localStorage.setItem('apex-pending-paypal', JSON.stringify({
-            id: order.id, customer: order.customer, items: order.items,
+          localStorage.setItem('apex-pending-bold', JSON.stringify({
+            id: order.id, customer: order.customer, items: order.items, total: data.totalUsd,
           }));
         } catch {}
-        window.location.href = data.url;
+        await openBoldCheckout({
+          orderId: data.orderId,
+          currency: data.currency,
+          amount: String(data.amount),
+          apiKey: data.apiKey,
+          integritySignature: data.integritySignature,
+          description: data.description,
+          redirectionUrl: data.redirectionUrl,
+          originUrl: data.originUrl,
+          ...(data.customerData ? { customerData: data.customerData } : {}),
+          ...(data.billingAddress ? { billingAddress: data.billingAddress } : {}),
+        });
         return;
       }
 
@@ -524,7 +561,7 @@ export default function CheckoutPage() {
   }
 
   const selected = PAYMENT_METHODS.find(m => m.id === payMethod)!;
-  const isCard = payMethod === 'whop' || payMethod === 'stripe' || payMethod === 'kkiapay' || payMethod === 'paypal';
+  const isCard = payMethod === 'whop' || payMethod === 'stripe' || payMethod === 'kkiapay' || payMethod === 'bold';
   // Nudge US shoppers toward the free-shipping threshold.
   const freeShipGap = form.country === 'US' && !shipping.freeApplied && !comeback
     ? +(FREE_SHIPPING_THRESHOLD_USD - cart.total_usd).toFixed(2)
@@ -613,8 +650,11 @@ export default function CheckoutPage() {
                 {payMethod === 'telegram' ? (
                   <>Your order is <strong className="text-white">reserved as soon as you place it</strong>. Then tap the
                   Telegram button and we&apos;ll sort out payment with you in the chat.</>
+                ) : payMethod === 'bold' ? (
+                  <>You’ll pay by card on Bold’s secure page. Bold charges whole US dollars{Math.round(grandTotal) !== grandTotal ? ` ($${Math.round(grandTotal)})` : ''}. Your order is placed{' '}
+                  <strong className="text-white">only once payment completes</strong>.</>
                 ) : isCard ? (
-                  <>{payMethod === 'paypal' ? 'You’ll approve the payment on PayPal next.' : 'Pay securely by card on the next step.'} Your order is placed{' '}
+                  <>Pay securely by card on the next step. Your order is placed{' '}
                   <strong className="text-white">only once payment completes</strong>.</>
                 ) : (
                   <>Place your order, then <strong className="text-white">confirm it on WhatsApp</strong> — your order
@@ -737,7 +777,7 @@ export default function CheckoutPage() {
             <div>
               <p className="text-white text-sm font-semibold">{selected.label}</p>
               <p className="text-muted text-xs">
-                {WHATSAPP_METHOD_IDS.includes(payMethod) ? 'Confirm on WhatsApp — we send payment details there' : payMethod === 'telegram' ? 'Arrange payment with us on Telegram' : payMethod === 'paypal' ? 'Approve the payment on PayPal at the next step' : isCard ? 'Paid securely by card at the next step' : 'Payment details sent after you order'}
+                {WHATSAPP_METHOD_IDS.includes(payMethod) ? 'Confirm on WhatsApp — we send payment details there' : payMethod === 'telegram' ? 'Arrange payment with us on Telegram' : payMethod === 'bold' ? 'Pay by card on Bold at the next step' : isCard ? 'Paid securely by card at the next step' : 'Payment details sent after you order'}
               </p>
             </div>
           </div>

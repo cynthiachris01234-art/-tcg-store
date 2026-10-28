@@ -15,8 +15,9 @@ export type ProductType =
   | 'booster_pack'      // Single booster pack (loose or sleeved)
   | 'blister'           // Checklane / single / 3-pack blister
   | 'build_battle'      // Build & Battle Box (prerelease kit)
-  | 'single_card';      // Individual graded or raw card
-export type ProductCondition = 'sealed' | 'nm' | 'lp' | 'mp' | 'hp' | 'damaged';
+  | 'single_card'       // Individual graded or raw card
+  | 'bulk_lot';         // Wholesale mixed-set lot (several products sold as one listing)
+export type ProductCondition = 'sealed' | 'nm' | 'lp' | 'mp' | 'hp' | 'damaged' | 'graded';
 export type Currency = 'USD' | 'CAD' | 'EUR' | 'JPY' | 'KRW';
 export type OrderStatus = 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancelled';
 export type StockStatus = 'in_stock' | 'low_stock' | 'out_of_stock' | 'pre_order';
@@ -38,6 +39,7 @@ export interface Product {
   our_price_usd: number;          // market_price_usd * (1 - DISCOUNT_RATE)
   last_price_sync: string;        // ISO datetime
   is_pre_order: boolean;
+  early_stock?: boolean;          // in hand before the official release date — orderable now
   is_promo?: boolean;
   pre_order_date?: string;
   pack_count?: number;            // 36 for boxes
@@ -52,6 +54,18 @@ export interface Product {
   high_price_usd?: number;        // TCGplayer high
   tcgplayer_product_id?: string;  // numeric TCGplayer product ID
   category?: string;              // "Pokemon Cards"
+  // graded single cards
+  grading_company?: string;       // "PSA" | "BGS" | "CGC"
+  grade?: string;                 // "GEM MT 10"
+  cert_number?: string;           // grader's certification number (verifiable online)
+  // bulk_lot fields
+  lot_items?: { id: string; name: string; type: string; price: number; slug: string; image?: string; qty?: number; market?: number }[];
+  lot_tag?: string;               // "Starter" | "Reseller" | "Distributor" | "Half Case" | "Mixed Case"
+  lot_kind?: string;              // "half_case" | "mixed_case" | "mixed"
+  lot_retail_usd?: number;        // contents bought one by one at store prices
+  lot_set_count?: number;         // how many different sets are in the lot
+  ship_units?: number;            // shipping weight units (overrides the per-type default)
+  ship_country?: Record<string, number>; // flat USD shipping per unit to that country code
   created_at: string;
   updated_at: string;
   slug: string;

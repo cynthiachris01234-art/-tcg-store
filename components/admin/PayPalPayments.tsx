@@ -30,7 +30,7 @@ const when = (iso: string) =>
 
 function StatusPill({ s }: { s: string }) {
   const c = s === 'Completed' ? 'bg-green-500/15 text-green-400'
-    : s === 'Pending' ? 'bg-yellow-500/15 text-yellow-300'
+    : s === 'Pending' || s === 'Checkout started' ? 'bg-yellow-500/15 text-yellow-300'
     : 'bg-red-500/15 text-red-400';
   return <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium ${c}`}>{s}</span>;
 }
@@ -45,24 +45,37 @@ export function PayPalPayments() {
     setLoading(true);
     try {
       const res = await fetch(`/api/admin/paypal?days=${d}`);
-      setData(await res.json());
+      const json = await res.json();
+      if (res.status === 401) {
+        setData({ configured: false, transactions: [], balances: [], error: 'Sign in at /admin/login to see PayPal history' });
+        return;
+      }
+      setData(json);
     } catch {
       setData({ configured: true, transactions: [], balances: [], error: 'Could not load PayPal payments' });
     } finally { setLoading(false); }
   }
   useEffect(() => { load(); }, []);  // eslint-disable-line react-hooks/exhaustive-deps
-
-  if (data?.configured === false) return null;
   const rows = (data?.transactions ?? []).filter(t => !onlyApex || t.fromApex);
+  const paypalRows = rows.filter(t => t.code !== 'APEX');
   const usd = data?.balances.find(b => b.currency === 'USD');
+  const audBal = data?.balances.find(b => b.currency === 'AUD');
+  const bal = audBal && audBal.available > 0 ? audBal : usd;
 
   return (
     <section className="card p-5 mb-8 border-[#003087]/50">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <h2 className="text-white font-bold text-lg flex items-center gap-2">
-          <FaPaypal className="w-5 h-5 text-[#3b7bbf]" /> PayPal account
-        </h2>
+        <div>
+          <h2 className="text-white font-bold text-lg flex items-center gap-2">
+            <FaPaypal className="w-5 h-5 text-[#3b7bbf]" /> PayPal transaction history
+          </h2>
+          {data?.merchantId && <p className="text-muted text-xs mt-1">Account {data.merchantId}</p>}
+        </div>
         <div className="flex items-center gap-2 text-sm">
+          <a href="https://www.paypal.com/activities" target="_blank" rel="noopener noreferrer"
+            className="btn-outline px-3 py-1.5 flex items-center gap-1.5">
+            <ExternalLink className="w-3.5 h-3.5" /> Open in PayPal
+          </a>
           <select value={days} onChange={e => { const d = Number(e.target.value); setDays(d); load(d); }}
             className="bg-bg border border-bg-border rounded-lg px-2 py-1.5 text-white">
             <option value={7}>Last 7 days</option>
@@ -75,6 +88,9 @@ export function PayPalPayments() {
         </div>
       </div>
 
+      {data?.configured === false && !data?.error && (
+        <p className="text-muted text-sm mb-3">PayPal keys are not live on this environment yet, so history cannot load.</p>
+      )}
       {data?.error && <p className="text-red-400 text-sm mb-3">{data.error}</p>}
       {data && data.reportingAvailable === false && (
         <div className="rounded-xl border border-yellow-500/30 bg-yellow-500/5 p-3 mb-4 text-xs text-muted">
@@ -89,7 +105,7 @@ export function PayPalPayments() {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         {[
-          { label: 'PayPal balance', value: usd ? fmt(usd.available) : data?.reportingAvailable === false ? 'Not shared' : '—', sub: usd && usd.withheld > 0 ? `${fmt(usd.withheld)} on hold` : usd ? 'available now' : 'see paypal.com' },
+          { label: 'PayPal balance', value: bal ? fmt(bal.available, bal.currency) : data?.reportingAvailable === false ? 'Not shared' : '—', sub: bal && bal.withheld > 0 ? `${fmt(bal.withheld, bal.currency)} on hold` : bal ? 'available now' : 'see paypal.com' },
           { label: `Received (${days}d)`, value: fmt(data?.meta?.received ?? 0), sub: `${data?.meta?.count ?? 0} payments` },
           { label: 'From apextcg.shop', value: fmt(data?.meta?.apexReceived ?? 0), sub: `${data?.meta?.apexCount ?? 0} orders` },
           { label: 'PayPal fees', value: fmt(Math.abs(data?.meta?.fees ?? 0)), sub: data?.meta?.refunds ? `${fmt(Math.abs(data.meta.refunds))} refunded` : 'no refunds' },
@@ -110,10 +126,14 @@ export function PayPalPayments() {
         <p className="text-muted text-[11px] flex items-center gap-1"><Wallet className="w-3 h-3" /> PayPal can take up to 3 hours to list new payments here</p>
       </div>
 
+      {data && paypalRows.length === 0 && rows.length > 0 && (
+        <p className="text-muted text-xs mb-3">This PayPal account has no transactions in this period. The rows below are orders saved by the store.</p>
+      )}
+
       {loading && !data ? (
         <p className="text-muted text-sm py-6 text-center">Loading PayPal payments…</p>
       ) : rows.length === 0 ? (
-        <p className="text-muted text-sm py-6 text-center">No PayPal transactions in this period.</p>
+        <p className="text-muted text-sm py-6 text-center">No PayPal transactions in this period for account {data?.merchantId || 'the connected PayPal'}.</p>
       ) : (
         <div className="overflow-x-auto -mx-5 px-5">
           <table className="w-full text-sm min-w-[720px]">

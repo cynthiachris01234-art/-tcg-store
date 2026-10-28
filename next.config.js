@@ -22,6 +22,12 @@ const nextConfig = {
       { protocol: 'https', hostname: 'product-images.tcgplayer.com' },
       // Other retailer images
       { protocol: 'https', hostname: 'jumpichiban.com' },
+      { protocol: 'https', hostname: 'shop.asmodee.ca' },
+      { protocol: 'https', hostname: 'store.asmodee.com' },
+      { protocol: 'https', hostname: 'cdn11.bigcommerce.com' },
+      { protocol: 'https', hostname: 'tools.toywiz.com' },
+      { protocol: 'https', hostname: 'godpackgames.ca' },
+      { protocol: 'https', hostname: 'archives.bulbagarden.net' },
       { protocol: 'https', hostname: 'images.unsplash.com' },
       { protocol: 'https', hostname: 'pokemoncenter.com' },
       { protocol: 'https', hostname: 'assets.pokemon.com' },

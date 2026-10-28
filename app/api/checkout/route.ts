@@ -5,7 +5,7 @@ import { NextResponse } from 'next/server';
 // used to create Stripe card payments, so it is closed rather than left open.
 export async function POST() {
   return NextResponse.json(
-    { error: 'Direct payment is not available. Please choose Wise, Venmo or Apple Pay and confirm on WhatsApp.' },
+    { error: 'Direct payment is not available. Please choose Wise, Venmo, Cash App or Zelle and confirm on WhatsApp.' },
     { status: 410 },
   );
 }

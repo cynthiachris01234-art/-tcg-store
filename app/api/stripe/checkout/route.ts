@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     const status = await stripeCheckoutStatus();
     if (!status.available) {
       console.warn('Stripe checkout unavailable:', status.reason);
-      return NextResponse.json({ error: 'Card checkout is not available right now. Please choose Wise, Venmo or Apple Pay.' }, { status: 503 });
+      return NextResponse.json({ error: 'Card checkout is not available right now. Please choose Wise, Venmo, Cash App or Zelle.' }, { status: 503 });
     }
     const body = await req.json();
     const cartItems: { product: { id: string }; quantity: number }[] = body?.cart?.items ?? [];
