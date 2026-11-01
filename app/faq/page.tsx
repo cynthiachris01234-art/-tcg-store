@@ -23,11 +23,11 @@ const FAQS = [
   },
   {
     q: 'What payment methods do you accept?',
-    a: 'Checkout accepts Bold. You pay by card in US dollars, and the order is confirmed once that payment is captured.',
+    a: 'Checkout accepts Wise, Venmo, Cash App, and Zelle. Place the order, then confirm it on WhatsApp and we send the payment details for the method you picked.',
   },
   {
     q: 'How does ordering work?',
-    a: 'Add your items to the cart, enter your shipping details at checkout, and pay with Bold. Once the payment is confirmed, the order ships within 1–2 business days with tracking.',
+    a: 'Add your items to the cart, enter your shipping details at checkout, and choose Wise, Venmo, Cash App, or Zelle. Confirm the order on WhatsApp. Once payment is confirmed, the order ships within 1–2 business days with tracking.',
   },
   {
     q: 'Do you offer a discount on cases?',

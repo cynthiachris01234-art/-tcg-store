@@ -12,6 +12,7 @@ import { LiveChat } from '@/components/LiveChat';
 import { JsonLd } from '@/components/JsonLd';
 import { MetaPixel } from '@/components/MetaPixel';
 import { Clarity } from '@/components/Clarity';
+import { OpenAIPixel } from '@/components/OpenAIPixel';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <MetaPixel />
         <Clarity />
+        <OpenAIPixel />
         <div
           aria-hidden="true"
           className="fixed inset-0 -z-10 pointer-events-none bg-[#070707]"
@@ -102,7 +104,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           ],
           priceRange: '$$',
           currenciesAccepted: 'USD',
-          paymentAccepted: 'Bold',
+          paymentAccepted: 'Wise, Venmo, Cash App, Zelle',
         }} />
         <CurrencyProvider>
           <CartProvider>

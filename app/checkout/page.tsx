@@ -13,7 +13,6 @@ import type { ProductType } from '@/types';
 import { computeShipping, FREE_SHIPPING_THRESHOLD_USD } from '@/lib/shipping';
 import { priceOf, comebackTokenExpiry, COMEBACK, meetsMinimum, minOrderMessage } from '@/lib/promos';
 import { CartPromoLines } from '@/components/promo/LivePromo';
-import { openBoldCheckout } from '@/lib/openBold';
 
 function typeLabel(t: ProductType): string {
   const map: Record<string, string> = {
@@ -54,14 +53,6 @@ function loadKkiapay(): Promise<void> {
     document.body.appendChild(el);
   });
 }
-
-const BOLD_METHOD: PaymentMethod = {
-  id: 'bold',
-  label: 'Bold',
-  note: 'Card in US dollars',
-  logo: <CreditCard className="w-6 h-6 text-white" />,
-  bg: '#121e6c',
-};
 
 const TELEGRAM_METHOD: PaymentMethod = {
   id: 'telegram',
@@ -189,8 +180,8 @@ export default function CheckoutPage() {
     }).catch(() => {});
     return () => { cancel = true; };
   }, []);
-  const [payMethod, setPayMethod] = useState('bold');
-  const PAYMENT_METHODS = [BOLD_METHOD];
+  const [payMethod, setPayMethod] = useState('wise');
+  const PAYMENT_METHODS = WHATSAPP_METHODS;
   const [loading, setLoading]     = useState(false);
   const [error, setError]         = useState('');
   const [whopSession, setWhopSession] = useState<{ sessionId: string; orderId: string } | null>(null);
@@ -372,33 +363,24 @@ export default function CheckoutPage() {
         return;
       }
 
-      if (payMethod === 'bold') {
-        const res = await fetch('/api/bold/checkout', {
+      if (payMethod === 'paypal') {
+        // PayPal hosts the approval page with the exact total; the order is
+        // recorded only after the payment is captured (success page).
+        const res = await fetch('/api/pay/wallet', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ cart, country: form.country, customer, comeback }),
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.orderId || !data.integritySignature) throw new Error(data.error || 'Could not start Bold');
+        if (!res.ok || !data.url) throw new Error(data.error || 'Could not start PayPal');
         const { saveOrder } = await import('@/lib/orders');
-        const order = saveOrder(data.orderId, cart, customer, 'awaiting_payment', 'bold');
+        const order = saveOrder(data.orderId, cart, customer, 'awaiting_payment', 'paypal');
         try {
-          localStorage.setItem('apex-pending-bold', JSON.stringify({
-            id: order.id, customer: order.customer, items: order.items, total: data.totalUsd,
+          localStorage.setItem('apex-pending-paypal', JSON.stringify({
+            id: order.id, customer: order.customer, items: order.items,
           }));
         } catch {}
-        await openBoldCheckout({
-          orderId: data.orderId,
-          currency: data.currency,
-          amount: String(data.amount),
-          apiKey: data.apiKey,
-          integritySignature: data.integritySignature,
-          description: data.description,
-          redirectionUrl: data.redirectionUrl,
-          originUrl: data.originUrl,
-          ...(data.customerData ? { customerData: data.customerData } : {}),
-          ...(data.billingAddress ? { billingAddress: data.billingAddress } : {}),
-        });
+        window.location.href = data.url;
         return;
       }
 
@@ -561,7 +543,7 @@ export default function CheckoutPage() {
   }
 
   const selected = PAYMENT_METHODS.find(m => m.id === payMethod)!;
-  const isCard = payMethod === 'whop' || payMethod === 'stripe' || payMethod === 'kkiapay' || payMethod === 'bold';
+  const isCard = payMethod === 'whop' || payMethod === 'stripe' || payMethod === 'kkiapay' || payMethod === 'paypal';
   // Nudge US shoppers toward the free-shipping threshold.
   const freeShipGap = form.country === 'US' && !shipping.freeApplied && !comeback
     ? +(FREE_SHIPPING_THRESHOLD_USD - cart.total_usd).toFixed(2)
@@ -650,11 +632,8 @@ export default function CheckoutPage() {
                 {payMethod === 'telegram' ? (
                   <>Your order is <strong className="text-white">reserved as soon as you place it</strong>. Then tap the
                   Telegram button and we&apos;ll sort out payment with you in the chat.</>
-                ) : payMethod === 'bold' ? (
-                  <>You’ll pay by card on Bold’s secure page. Bold charges whole US dollars{Math.round(grandTotal) !== grandTotal ? ` ($${Math.round(grandTotal)})` : ''}. Your order is placed{' '}
-                  <strong className="text-white">only once payment completes</strong>.</>
                 ) : isCard ? (
-                  <>Pay securely by card on the next step. Your order is placed{' '}
+                  <>{payMethod === 'paypal' ? 'You’ll approve the payment on PayPal next.' : 'Pay securely by card on the next step.'} Your order is placed{' '}
                   <strong className="text-white">only once payment completes</strong>.</>
                 ) : (
                   <>Place your order, then <strong className="text-white">confirm it on WhatsApp</strong> — your order
@@ -777,7 +756,7 @@ export default function CheckoutPage() {
             <div>
               <p className="text-white text-sm font-semibold">{selected.label}</p>
               <p className="text-muted text-xs">
-                {WHATSAPP_METHOD_IDS.includes(payMethod) ? 'Confirm on WhatsApp — we send payment details there' : payMethod === 'telegram' ? 'Arrange payment with us on Telegram' : payMethod === 'bold' ? 'Pay by card on Bold at the next step' : isCard ? 'Paid securely by card at the next step' : 'Payment details sent after you order'}
+                {WHATSAPP_METHOD_IDS.includes(payMethod) ? 'Confirm on WhatsApp — we send payment details there' : payMethod === 'telegram' ? 'Arrange payment with us on Telegram' : payMethod === 'paypal' ? 'Approve the payment on PayPal at the next step' : isCard ? 'Paid securely by card at the next step' : 'Payment details sent after you order'}
               </p>
             </div>
           </div>
