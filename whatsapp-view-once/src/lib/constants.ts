@@ -1,5 +1,5 @@
 /** Workspace defaults. The business number is a setting, not an API credential. */
-export const APP_NAME = "WhatsApp View Once Campaign Manager";
+export const APP_NAME = "High Heaven Distribution";
 export const BUSINESS_NAME = "High Heaven";
 export const DEFAULT_COUNTRY_CODE = "+237";
 export const DEFAULT_REGION = "CM";

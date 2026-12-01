@@ -25,7 +25,7 @@ export default async function DashboardPage() {
       <div className="page-title">
         <div>
           <h2>Dashboard</h2>
-          <p className="muted">Counts are operator records. Manually confirmed does not mean WhatsApp verified delivery.</p>
+          <p className="muted">High Heaven distribution. Counts are operator records. Manually confirmed does not mean WhatsApp verified delivery.</p>
         </div>
       </div>
       <section className="grid-stats">

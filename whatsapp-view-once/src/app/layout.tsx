@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     default: APP_NAME,
     template: `%s · High Heaven`,
   },
-  description: "Operator workspace for sending view-once videos by hand in the WhatsApp Business app.",
+  description: "High Heaven distribution workspace. Each view-once video is sent by a person in the WhatsApp Business app.",
 };
 
 const themeScript = `(function(){try{var t=localStorage.getItem("hh-theme");var dark=t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",dark);}catch(e){}})();`;

@@ -1,8 +1,8 @@
-# WhatsApp View Once Campaign Manager
+# High Heaven Distribution
 
-Operator workspace for High Heaven. A person sends each view-once video in the native WhatsApp Business app. This app keeps the contact list, the consent record, and an ordered queue. It does not send the video.
+Distribution workspace for High Heaven. A person sends each view-once video in the native WhatsApp Business app. This app keeps the contact list, the consent record, and an ordered queue. It does not send the video.
 
-This folder is its own Next.js app. It is not part of the trading-card store in the rest of the repository.
+This folder is its own Next.js app. It is the distribution product. It is not the trading-card store that shares this git repository. The store's Vercel projects build the repository root and are not this app. Deploy distribution as its own Vercel project with root directory `whatsapp-view-once`.
 
 ## What a send is
 
@@ -68,7 +68,7 @@ npm start
 
 ## Deploy on Vercel
 
-Create a Vercel project from this repository and set **Root Directory** to `whatsapp-view-once`. Add the same env vars as `.env.local`. Do not mark the service-role key as exposed to the browser. Apply the SQL migration before inviting admins.
+Create a new Vercel project for distribution. Do not use the existing card-store projects. Set **Root Directory** to `whatsapp-view-once`. Add the same env vars as `.env.local`. Do not mark the service-role key as exposed to the browser. Apply the SQL migration before inviting admins.
 
 Preview mode is disabled automatically once the public Supabase env vars are set, so production sign-in cannot fall back to the local file.
 

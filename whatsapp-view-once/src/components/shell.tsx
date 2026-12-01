@@ -56,7 +56,7 @@ export function Shell({
           </div>
           <div>
             <h1>{businessName}</h1>
-            <p>View once</p>
+            <p>Distribution</p>
           </div>
         </div>
         <nav className="nav" aria-label="Workspace">

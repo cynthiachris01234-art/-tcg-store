@@ -14,7 +14,7 @@ export default function LoginPage() {
           <p className="muted" style={{ letterSpacing: "0.14em", textTransform: "uppercase", margin: 0 }}>
             High Heaven
           </p>
-          <h2>View once, sent by a person.</h2>
+          <h2>Distribution, sent by a person.</h2>
           <p style={{ maxWidth: "38rem", fontSize: "1.05rem" }}>{COMPLIANCE_SUMMARY}</p>
         </div>
         <ol className="muted" style={{ maxWidth: "36rem", lineHeight: 1.6 }}>
