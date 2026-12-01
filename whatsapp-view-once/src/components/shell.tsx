@@ -1,0 +1,113 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { COMPLIANCE_SUMMARY, THEME_STORAGE_KEY } from "@/lib/constants";
+import { signOutAction } from "@/server/actions";
+
+const LINKS = [
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/contacts", label: "Contacts" },
+  { href: "/import", label: "Import" },
+  { href: "/groups", label: "Groups" },
+  { href: "/campaigns/new", label: "Create campaign" },
+  { href: "/queue", label: "Queue" },
+  { href: "/history", label: "History" },
+  { href: "/analytics", label: "Analytics" },
+  { href: "/settings", label: "Settings" },
+  { href: "/security", label: "Security & audit" },
+];
+
+function active(pathname: string, href: string): boolean {
+  if (href === "/campaigns/new") return pathname === href;
+  if (href === "/queue") return pathname === "/queue" || /^\/campaigns\/[^/]+$/.test(pathname);
+  return pathname === href;
+}
+
+export function Shell({
+  children,
+  email,
+  mode,
+  businessName,
+  businessWhatsapp,
+}: {
+  children: React.ReactNode;
+  email: string;
+  mode: "preview" | "supabase";
+  businessName: string;
+  businessWhatsapp: string;
+}) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  function toggleTheme() {
+    const next = !document.documentElement.classList.contains("dark");
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
+  }
+
+  return (
+    <div className="shell">
+      <aside className="sidebar" data-open={open}>
+        <div className="brand">
+          <div className="mark" aria-hidden>
+            HH
+          </div>
+          <div>
+            <h1>{businessName}</h1>
+            <p>View once</p>
+          </div>
+        </div>
+        <nav className="nav" aria-label="Workspace">
+          {LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              data-active={active(pathname, link.href)}
+              onClick={() => setOpen(false)}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="sidebar-foot">
+          <div>
+            <strong style={{ display: "block" }}>{businessWhatsapp}</strong>
+            <span className="muted" style={{ fontSize: "0.78rem" }}>
+              WhatsApp Business app number. A setting, not an API login.
+            </span>
+          </div>
+          <span className="muted" style={{ fontSize: "0.78rem" }}>
+            {email}
+            {mode === "preview" ? " · local preview" : ""}
+          </span>
+          <div className="row">
+            <button className="btn btn-secondary" type="button" onClick={toggleTheme}>
+              Theme
+            </button>
+            <form action={signOutAction}>
+              <button className="btn btn-ghost" type="submit">
+                Sign out
+              </button>
+            </form>
+          </div>
+        </div>
+      </aside>
+      <div className="main">
+        <div className="row" style={{ marginBottom: "0.8rem" }}>
+          <button className="btn btn-secondary menu-btn" type="button" onClick={() => setOpen((value) => !value)}>
+            Menu
+          </button>
+        </div>
+        <div className="top-rule">{COMPLIANCE_SUMMARY}</div>
+        {mode === "preview" ? (
+          <div className="banner" style={{ marginBottom: "1rem" }}>
+            Local preview. Supabase is not configured, so this data stays in a file on this machine and is not a production workspace.
+          </div>
+        ) : null}
+        {children}
+      </div>
+    </div>
+  );
+}

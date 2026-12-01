@@ -1,0 +1,4 @@
+name,phone,consent_source,consent_date,notes,group
+Amina Ngo,677123456,In-store signup,2026-11-01,Fictional example,Douala
+Jean-Paul Mbarga,+237690000001,Website form,2026-11-15,Fictional example,Douala
+Sarah Fon,655123456,,,No consent yet so this row stays ineligible,
