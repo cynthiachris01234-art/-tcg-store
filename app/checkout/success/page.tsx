@@ -26,11 +26,12 @@ const METHOD_LABELS: Record<string, { icon: string; label: string; detail: strin
   bold:     { icon: '💳', label: 'Bold',                detail: 'Paid securely by card through Bold', isPaid: true },
 };
 
-export default function OrderSuccessPage({
-  searchParams,
-}: {
-  searchParams: { order?: string; method?: string; amt?: string; session_id?: string; token?: string; checkout_id?: string };
-}) {
+export default async function OrderSuccessPage(
+  props: {
+    searchParams: Promise<{ order?: string; method?: string; amt?: string; session_id?: string; token?: string; checkout_id?: string }>;
+  }
+) {
+  const searchParams = await props.searchParams;
   const method = searchParams.method ?? 'wise';
   const info   = METHOD_LABELS[method] ?? METHOD_LABELS.wise;
   const isPaid = info.isPaid ?? false;

@@ -7,15 +7,16 @@ import { FilterBar } from '@/components/product/FilterBar';
 import type { Brand, Language, ProductType } from '@/types';
 
 interface Props {
-  params: { brand: string };
-  searchParams: { lang?: Language; type?: ProductType; stock?: string; sort?: string };
+  params: Promise<{ brand: string }>;
+  searchParams: Promise<{ lang?: Language; type?: ProductType; stock?: string; sort?: string }>;
 }
 
 export async function generateStaticParams() {
   return BRANDS.map((b) => ({ brand: b }));
 }
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata(props: Props) {
+  const params = await props.params;
   const meta = BRAND_META[params.brand as Brand];
   if (!meta) return {};
   const descriptions: Record<string, string> = {
@@ -36,7 +37,9 @@ export async function generateMetadata({ params }: Props) {
   };
 }
 
-export default async function BrandPage({ params, searchParams }: Props) {
+export default async function BrandPage(props: Props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const brand = params.brand as Brand;
   if (!BRANDS.includes(brand)) notFound();
 

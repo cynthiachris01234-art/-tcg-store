@@ -12,9 +12,10 @@ import { LivePrice, ProductPromos } from '@/components/promo/LivePromo';
 import { formatDate } from '@/lib/utils';
 import { Shield, Package, Calendar, Tag } from 'lucide-react';
 
-interface Props { params: { id: string } }
+interface Props { params: Promise<{ id: string }> }
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata(props: Props) {
+  const params = await props.params;
   try {
     const p = await getProductBySlug(params.id);
     if (!p) return {};
@@ -34,7 +35,8 @@ export async function generateMetadata({ params }: Props) {
   } catch { return {}; }
 }
 
-export default async function ProductPage({ params }: Props) {
+export default async function ProductPage(props: Props) {
+  const params = await props.params;
   let product;
   try { product = await getProductBySlug(params.id); }
   catch { notFound(); }

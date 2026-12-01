@@ -8,10 +8,11 @@ import type { Brand, Language } from '@/types';
 export const metadata = { title: 'Booster Cases — Buy 6 Boxes, Save Extra 5%' };
 
 interface Props {
-  searchParams: { brand?: Brand; lang?: Language; stock?: string; sort?: string };
+  searchParams: Promise<{ brand?: Brand; lang?: Language; stock?: string; sort?: string }>;
 }
 
-export default async function CasesPage({ searchParams }: Props) {
+export default async function CasesPage(props: Props) {
+  const searchParams = await props.searchParams;
   const products = await getProducts({
     product_type:  'case',
     brand:         searchParams.brand,
