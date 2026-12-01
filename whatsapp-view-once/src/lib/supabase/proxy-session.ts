@@ -12,6 +12,7 @@ export async function updateSession(request: NextRequest) {
   if (isAsset(pathname)) return NextResponse.next({ request });
 
   const isLogin = pathname === "/login";
+  const isTerms = pathname === "/terms";
   const isApi = pathname.startsWith("/api/");
 
   if (!isSupabaseConfigured()) {
@@ -20,7 +21,7 @@ export async function updateSession(request: NextRequest) {
     if (!signedIn && isApi) {
       return NextResponse.json({ ok: false, error: "Sign in required." }, { status: 401 });
     }
-    if (!signedIn && !isLogin) {
+    if (!signedIn && !isLogin && !isTerms) {
       const url = request.nextUrl.clone();
       url.pathname = "/login";
       return NextResponse.redirect(url);
@@ -58,7 +59,7 @@ export async function updateSession(request: NextRequest) {
   if (!user && isApi) {
     return NextResponse.json({ ok: false, error: "Sign in required." }, { status: 401 });
   }
-  if (!user && !isLogin) {
+  if (!user && !isLogin && !isTerms) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);

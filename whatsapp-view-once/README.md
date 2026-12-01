@@ -72,6 +72,10 @@ Create a new Vercel project for distribution. Do not use the existing card-store
 
 Once the public Supabase env vars are set, Cursor sign-in is not used and there is no shared preview workspace. Email sign-in is the only way in.
 
+## Terms
+
+Operator terms are at `/terms` in the app. They are dated 1 December 2026.
+
 ## Operator notes
 
 - A contact is eligible only with a consent source and a consent date, and only if the number is not opted out.

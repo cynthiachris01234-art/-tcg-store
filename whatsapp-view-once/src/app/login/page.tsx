@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LoginForm } from "@/components/login-form";
 import { COMPLIANCE_SUMMARY } from "@/lib/constants";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -24,8 +25,11 @@ export default function LoginPage() {
           <li>Come back and record the time you confirmed. Delivery is not verified.</li>
         </ol>
       </section>
-      <section className="login-panel">
+      <section className="login-panel stack">
         <LoginForm supabaseConfigured={isSupabaseConfigured()} />
+        <p className="muted" style={{ margin: 0 }}>
+          <Link href="/terms">Terms of use</Link>
+        </p>
       </section>
     </main>
   );

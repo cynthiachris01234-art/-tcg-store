@@ -88,6 +88,9 @@ export function Shell({
             <button className="btn btn-secondary" type="button" onClick={toggleTheme}>
               Theme
             </button>
+            <Link href="/terms" className="muted" style={{ fontSize: "0.78rem" }}>
+              Terms
+            </Link>
             {mode === "supabase" ? (
               <form action={signOutAction}>
                 <button className="btn btn-ghost" type="submit">
