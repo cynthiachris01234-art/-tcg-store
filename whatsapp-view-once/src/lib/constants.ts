@@ -5,7 +5,6 @@ export const DEFAULT_COUNTRY_CODE = "+237";
 export const DEFAULT_REGION = "CM";
 export const DEFAULT_BUSINESS_WHATSAPP = "+237682774178";
 export const PREVIEW_USER_ID = "00000000-0000-4000-8000-000000000001";
-export const PREVIEW_COOKIE = "hh_preview";
 export const THEME_STORAGE_KEY = "hh-theme";
 export const ACTIVITY_TIME_ZONE = "Africa/Douala";
 export const CHAT_OPEN_WARNING_THRESHOLD = 20;

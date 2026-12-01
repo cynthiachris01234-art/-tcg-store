@@ -29,12 +29,14 @@ export function Shell({
   children,
   email,
   mode,
+  simulated,
   businessName,
   businessWhatsapp,
 }: {
   children: React.ReactNode;
   email: string;
-  mode: "preview" | "supabase";
+  mode: "cursor" | "supabase";
+  simulated: boolean;
   businessName: string;
   businessWhatsapp: string;
 }) {
@@ -80,17 +82,19 @@ export function Shell({
           </div>
           <span className="muted" style={{ fontSize: "0.78rem" }}>
             {email}
-            {mode === "preview" ? " · local preview" : ""}
+            {mode === "cursor" && simulated ? " · simulated viewer" : ""}
           </span>
           <div className="row">
             <button className="btn btn-secondary" type="button" onClick={toggleTheme}>
               Theme
             </button>
-            <form action={signOutAction}>
-              <button className="btn btn-ghost" type="submit">
-                Sign out
-              </button>
-            </form>
+            {mode === "supabase" ? (
+              <form action={signOutAction}>
+                <button className="btn btn-ghost" type="submit">
+                  Sign out
+                </button>
+              </form>
+            ) : null}
           </div>
         </div>
       </aside>
@@ -101,9 +105,11 @@ export function Shell({
           </button>
         </div>
         <div className="top-rule">{COMPLIANCE_SUMMARY}</div>
-        {mode === "preview" ? (
+        {mode === "cursor" ? (
           <div className="banner" style={{ marginBottom: "1rem" }}>
-            Local preview. Supabase is not configured, so this data stays in a file on this machine and is not a production workspace.
+            {simulated
+              ? "This viewer is simulated on the dev server. It is not a signed-in person, and nothing is written to Supabase."
+              : "Signed in with Cursor. Supabase is not configured, so this workspace stays with your account on this app."}
           </div>
         ) : null}
         {children}

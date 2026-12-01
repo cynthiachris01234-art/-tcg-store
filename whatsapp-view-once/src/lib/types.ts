@@ -17,7 +17,7 @@ export type CampaignStatus =
   | "cancelled"
   | "completed";
 
-export type SessionMode = "supabase" | "preview";
+export type SessionMode = "supabase" | "cursor";
 
 export interface Profile {
   id: string;
@@ -135,6 +135,7 @@ export interface Session {
   userId: string;
   email: string;
   mode: SessionMode;
+  simulated: boolean;
 }
 
 export type ActionResult<T> =

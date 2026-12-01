@@ -37,7 +37,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-If `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are empty, email sign-in is unavailable. Use **Continue in local preview**. Preview data is written to `data/preview-store.json` on this machine (gitignored). It is not a production workspace. The dashboard can load fictional sample contacts into an empty preview.
+If `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are empty, email sign-in is unavailable. On a dev machine the app uses a simulated viewer so the pages render. That viewer is invented, and the published app never uses it. The published app opens only for the Cursor account that is signed in. Workspace data without Supabase is written to `data/preview-store.json` on this machine (gitignored). The dashboard can load fictional sample contacts into an empty workspace.
 
 ## Supabase
 
@@ -70,7 +70,7 @@ npm start
 
 Create a new Vercel project for distribution. Do not use the existing card-store projects. Set **Root Directory** to `whatsapp-view-once`. Add the same env vars as `.env.local`. Do not mark the service-role key as exposed to the browser. Apply the SQL migration before inviting admins.
 
-Preview mode is disabled automatically once the public Supabase env vars are set, so production sign-in cannot fall back to the local file.
+Once the public Supabase env vars are set, Cursor sign-in is not used and there is no shared preview workspace. Email sign-in is the only way in.
 
 ## Operator notes
 

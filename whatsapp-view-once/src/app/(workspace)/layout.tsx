@@ -16,6 +16,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
     <Shell
       email={session.email}
       mode={session.mode}
+      simulated={session.simulated}
       businessName={profile?.businessName ?? "High Heaven"}
       businessWhatsapp={profile ? formatPhone(profile.businessWhatsapp) : "+237 682 774 178"}
     >

@@ -1,9 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { PREVIEW_COOKIE } from "@/lib/constants";
 import {
   applyImport,
   buildAudience,
@@ -57,7 +55,7 @@ export async function signInAction(input: { email: string; password: string }): 
   const parsed = authSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: firstZodError(parsed.error) };
   if (!isSupabaseConfigured()) {
-    return { ok: false, error: "Add Supabase env vars before using email sign-in. Local preview is separate." };
+    return { ok: false, error: "Add Supabase env vars before using email sign-in." };
   }
   const supabase = await createSupabaseServerClient();
   if (!supabase) return { ok: false, error: "Supabase Auth is not configured." };
@@ -82,27 +80,10 @@ export async function signUpAction(
   redirect("/dashboard");
 }
 
-export async function startPreviewAction(): Promise<ActionResult<null>> {
-  if (isSupabaseConfigured()) {
-    return { ok: false, error: "This deployment uses Supabase Auth. Local preview is turned off." };
-  }
-  const jar = await cookies();
-  jar.set(PREVIEW_COOKIE, "1", {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 30,
-  });
-  redirect("/dashboard");
-}
-
 export async function signOutAction(): Promise<void> {
   if (isSupabaseConfigured()) {
     const supabase = await createSupabaseServerClient();
     await supabase?.auth.signOut();
-  } else {
-    const jar = await cookies();
-    jar.delete(PREVIEW_COOKIE);
   }
   redirect("/login");
 }
@@ -279,8 +260,8 @@ export async function updateSettingsAction(input: SettingsFormValues) {
 export async function loadSampleAction() {
   const session = await requireSession();
   if (!session.ok) return session;
-  if (session.data.mode !== "preview") {
-    return { ok: false as const, error: "Sample contacts are only for local preview." };
+  if (session.data.mode !== "cursor") {
+    return { ok: false as const, error: "Sample contacts are only available before Supabase is connected." };
   }
   const result = await mutateDatabase(session.data, (db, now) => loadSampleWorkspace(db, session.data.userId, now));
   if (result.ok) refresh();

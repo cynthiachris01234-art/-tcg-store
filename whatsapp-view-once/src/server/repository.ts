@@ -7,7 +7,7 @@ import { loadSupabaseDatabase, persistSupabaseDatabase } from "@/server/supabase
 
 export async function readDatabase(session: Session): Promise<Database> {
   const now = nowIso();
-  if (session.mode === "preview") {
+  if (session.mode === "cursor") {
     return withPreviewDatabase((db) => {
       const next = ensureProfile(db, session.userId, now);
       return { db: next, write: next !== db, result: next };
@@ -25,7 +25,7 @@ export async function mutateDatabase<T>(
 ): Promise<ActionResult<T>> {
   const now = nowIso();
   try {
-    if (session.mode === "preview") {
+    if (session.mode === "cursor") {
       return await withPreviewDatabase<ActionResult<T>>((db) => {
         const ready = ensureProfile(db, session.userId, now);
         const result = fn(ready, now);

@@ -27,7 +27,10 @@ export default async function SecurityPage() {
         <p>The service-role key is server-only. It is not part of operator requests, and it is never given a public env name.</p>
         <p>Opening a WhatsApp chat writes “chat opened”. It does not write a send. A send exists only after you check the attestation and the server stores that time.</p>
         <p>Failed recipients stay failed. There is no automatic retry. Emergency stop locks the queue. This app does not use the WhatsApp Cloud API, WhatsApp Web, or unofficial automation to send view-once videos.</p>
-        <p className="muted">Signed in as {session.email} ({session.mode === "preview" ? "local preview" : "Supabase Auth"}).</p>
+        <p className="muted">
+          Signed in as {session.email} (
+          {session.mode === "cursor" ? (session.simulated ? "simulated dev viewer" : "Cursor account") : "Supabase Auth"}).
+        </p>
       </section>
       <section className="card table-wrap">
         <table>

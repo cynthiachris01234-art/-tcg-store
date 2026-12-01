@@ -51,7 +51,7 @@ export default async function DashboardPage() {
               </Link>
             ))}
           </div>
-          {session.mode === "preview" && analytics.totalContacts === 0 ? <SampleButton /> : null}
+          {session.mode === "cursor" && analytics.totalContacts === 0 ? <SampleButton /> : null}
         </section>
         <section className="card" style={{ padding: "1rem" }}>
           <h3 style={{ marginTop: 0 }}>Recent activity</h3>

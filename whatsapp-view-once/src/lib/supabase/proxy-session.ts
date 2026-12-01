@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { PREVIEW_COOKIE } from "@/lib/constants";
+import { getIdentity } from "../../../cursor/identity";
 import { isSupabaseConfigured, supabasePublicEnv } from "@/lib/env";
 
 function isAsset(pathname: string): boolean {
@@ -15,13 +15,17 @@ export async function updateSession(request: NextRequest) {
   const isApi = pathname.startsWith("/api/");
 
   if (!isSupabaseConfigured()) {
-    const preview = request.cookies.get(PREVIEW_COOKIE)?.value === "1";
-    if (!preview && !isLogin && !isApi) {
+    const identity = await getIdentity(request);
+    const signedIn = identity.verified && identity.kind === "person";
+    if (!signedIn && isApi) {
+      return NextResponse.json({ ok: false, error: "Sign in required." }, { status: 401 });
+    }
+    if (!signedIn && !isLogin) {
       const url = request.nextUrl.clone();
       url.pathname = "/login";
       return NextResponse.redirect(url);
     }
-    if (preview && isLogin) {
+    if (signedIn && isLogin) {
       const url = request.nextUrl.clone();
       url.pathname = "/dashboard";
       return NextResponse.redirect(url);

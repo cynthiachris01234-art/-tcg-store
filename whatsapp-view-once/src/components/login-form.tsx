@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { authSchema, type AuthValues } from "@/lib/schemas";
-import { signInAction, signUpAction, startPreviewAction } from "@/server/actions";
+import { signInAction, signUpAction } from "@/server/actions";
 import { Button } from "@/components/ui";
 
 export function LoginForm({ supabaseConfigured }: { supabaseConfigured: boolean }) {
@@ -65,14 +65,9 @@ export function LoginForm({ supabaseConfigured }: { supabaseConfigured: boolean 
         {mode === "sign-in" ? "Need an account?" : "Already have an account?"}
       </button>
       {!supabaseConfigured ? (
-        <div className="stack">
-          <p className="muted" style={{ margin: 0 }}>
-            Supabase URL and anon key are not set, so email sign-in cannot run. You can walk the workspace in local preview. Nothing is written to a database.
-          </p>
-          <Button type="button" variant="secondary" onClick={() => void startPreviewAction()}>
-            Continue in local preview
-          </Button>
-        </div>
+        <p className="muted" style={{ margin: 0 }}>
+          Email sign-in needs Supabase. This published app opens only for the Cursor account that is signed in. There is no shared preview password.
+        </p>
       ) : null}
     </form>
   );

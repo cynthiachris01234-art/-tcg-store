@@ -25,6 +25,7 @@ describe("source guard", () => {
         expect(text.toLowerCase(), relative).not.toContain(term);
       }
       expect(text, relative).not.toContain("NEXT_PUBLIC_SUPABASE_SERVICE_ROLE");
+      expect(text, relative).not.toContain("hh_preview");
       if (text.includes('"use client"') || text.includes("'use client'")) {
         expect(text, relative).not.toContain("SUPABASE_SERVICE_ROLE");
         expect(text, relative).not.toContain("service_role");
