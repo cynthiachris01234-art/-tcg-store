@@ -7,10 +7,11 @@ import { Search } from 'lucide-react';
 import type { Brand, Language, ProductType } from '@/types';
 
 interface Props {
-  searchParams: { q?: string; brand?: Brand; lang?: Language; type?: ProductType; stock?: string; sort?: string };
+  searchParams: Promise<{ q?: string; brand?: Brand; lang?: Language; type?: ProductType; stock?: string; sort?: string }>;
 }
 
-export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const q = searchParams.q;
   return {
     title: q ? `Search: "${q}"` : 'All Products',
@@ -21,7 +22,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   };
 }
 
-export default async function ShopPage({ searchParams }: Props) {
+export default async function ShopPage(props: Props) {
+  const searchParams = await props.searchParams;
   const products = await getProducts({
     brand:         searchParams.brand,
     language:      searchParams.lang,

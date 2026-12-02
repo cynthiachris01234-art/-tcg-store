@@ -7,21 +7,24 @@ import { FilterBar } from '@/components/product/FilterBar';
 import type { Language, Brand, ProductType } from '@/types';
 
 interface Props {
-  params: { lang: string };
-  searchParams: { brand?: Brand; type?: ProductType; stock?: string; sort?: string };
+  params: Promise<{ lang: string }>;
+  searchParams: Promise<{ brand?: Brand; type?: ProductType; stock?: string; sort?: string }>;
 }
 
 export async function generateStaticParams() {
   return LANGUAGES.map((l) => ({ lang: l }));
 }
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata(props: Props) {
+  const params = await props.params;
   const meta = LANGUAGE_META[params.lang as Language];
   if (!meta) return {};
   return { title: `${meta.flag} ${meta.label} TCG Booster Boxes` };
 }
 
-export default async function LanguagePage({ params, searchParams }: Props) {
+export default async function LanguagePage(props: Props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const lang = params.lang as Language;
   if (!LANGUAGES.includes(lang)) notFound();
 
