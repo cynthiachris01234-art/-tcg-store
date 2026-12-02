@@ -19,6 +19,46 @@ export default async function DashboardPage() {
   const campaigns = campaignSummaries(db, session.userId);
   const logs = recentLogs(db, session.userId, 6);
   const openCampaigns = campaigns.filter((item) => item.campaign.status === "active" || item.campaign.status === "paused");
+  const nextQueue = openCampaigns.find(
+    (item) => item.campaign.status === "active" && item.pending + item.chatOpened > 0,
+  ) ?? openCampaigns[0];
+  const nextStep =
+    analytics.totalContacts === 0
+      ? {
+          title: "Add the people you may contact",
+          body: "Start with contacts or an import. A person can be queued only after a consent source and date are on file.",
+          href: "/contacts",
+          label: "Add a contact",
+          altHref: "/import",
+          altLabel: "Import a list",
+        }
+      : analytics.eligible === 0
+        ? {
+            title: "Record consent before anyone is queued",
+            body: "Everyone saved so far still needs a consent source and date, or they are opted out.",
+            href: "/contacts",
+            label: "Open contacts",
+          }
+        : !nextQueue
+          ? {
+              title: "Create a campaign when you are ready to send by hand",
+              body: `${analytics.eligible} ${analytics.eligible === 1 ? "person is" : "people are"} eligible. A campaign is an ordered queue. You still send each video in WhatsApp Business.`,
+              href: "/campaigns/new",
+              label: "Create a campaign",
+            }
+          : nextQueue.campaign.status === "paused"
+            ? {
+                title: "A queue is paused",
+                body: `${nextQueue.campaign.name} is paused. Resume it when you are ready to continue by hand.`,
+                href: `/campaigns/${nextQueue.campaign.id}`,
+                label: "Open the queue",
+              }
+            : {
+                title: "Continue the open queue",
+                body: `${nextQueue.campaign.name} still has people waiting. Opening a chat records Chat opened. It does not record a send.`,
+                href: `/campaigns/${nextQueue.campaign.id}`,
+                label: "Open the queue",
+              };
 
   return (
     <div className="stack">
@@ -28,6 +68,19 @@ export default async function DashboardPage() {
           <p className="muted">High Heaven distribution. Counts are operator records. Manually confirmed does not mean WhatsApp verified delivery.</p>
         </div>
       </div>
+      <section className="card next-step">
+        <div>
+          <p className="nav-label" style={{ margin: 0 }}>Next</p>
+          <h3>{nextStep.title}</h3>
+          <p className="muted">{nextStep.body}</p>
+        </div>
+        <div className="row">
+          <Link className="btn btn-primary" href={nextStep.href}>{nextStep.label}</Link>
+          {"altHref" in nextStep && nextStep.altHref ? (
+            <Link className="btn btn-secondary" href={nextStep.altHref}>{nextStep.altLabel}</Link>
+          ) : null}
+        </div>
+      </section>
       <section className="grid-stats">
         <article className="card stat"><span>Contacts</span><strong>{analytics.totalContacts}</strong></article>
         <article className="card stat"><span>Eligible</span><strong>{analytics.eligible}</strong><em>Consent source and date on file</em></article>

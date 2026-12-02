@@ -14,7 +14,13 @@ export default async function QueueIndexPage() {
   if (!session) redirect("/login");
   const db = await readDatabase(session);
   const campaigns = campaignSummaries(db, session.userId);
-  const open = campaigns.filter((item) => item.campaign.status === "active" || item.campaign.status === "paused");
+  const rank = (status: string) => (status === "active" ? 0 : status === "paused" ? 1 : 2);
+  const arranged = [...campaigns].sort((a, b) => {
+    const order = rank(a.campaign.status) - rank(b.campaign.status);
+    if (order !== 0) return order;
+    return b.campaign.createdAt.localeCompare(a.campaign.createdAt);
+  });
+  const open = arranged.filter((item) => item.campaign.status === "active" || item.campaign.status === "paused");
 
   return (
     <div className="stack">
@@ -27,7 +33,7 @@ export default async function QueueIndexPage() {
       </div>
       {open.length === 0 ? <p className="muted">No open queue.</p> : null}
       <div className="stack">
-        {campaigns.map((item) => (
+        {arranged.map((item) => (
           <Link key={item.campaign.id} href={`/campaigns/${item.campaign.id}`} className="card" style={{ padding: "1rem", textDecoration: "none" }}>
             <div className="row" style={{ justifyContent: "space-between" }}>
               <strong>{item.campaign.name}</strong>

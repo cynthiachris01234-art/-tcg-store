@@ -29,15 +29,22 @@ export function ContactsScreen({ rows }: { rows: ContactView[] }) {
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return rows.filter((row) => {
-      if (status !== "all" && row.status !== status) return false;
-      if (!needle) return true;
-      return (
-        row.contact.fullName.toLowerCase().includes(needle) ||
-        row.contact.phoneE164.includes(needle) ||
-        row.groupNames.some((name) => name.toLowerCase().includes(needle))
-      );
-    });
+    const rank = (value: ContactStatus) => (value === "eligible" ? 0 : value === "ineligible" ? 1 : 2);
+    return rows
+      .filter((row) => {
+        if (status !== "all" && row.status !== status) return false;
+        if (!needle) return true;
+        return (
+          row.contact.fullName.toLowerCase().includes(needle) ||
+          row.contact.phoneE164.includes(needle) ||
+          row.groupNames.some((name) => name.toLowerCase().includes(needle))
+        );
+      })
+      .sort((a, b) => {
+        const order = rank(a.status) - rank(b.status);
+        if (order !== 0) return order;
+        return a.contact.fullName.localeCompare(b.contact.fullName);
+      });
   }, [query, rows, status]);
 
   function edit(row: ContactView) {

@@ -6,17 +6,37 @@ import { useState } from "react";
 import { COMPLIANCE_SUMMARY, THEME_STORAGE_KEY } from "@/lib/constants";
 import { signOutAction } from "@/server/actions";
 
-const LINKS = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/contacts", label: "Contacts" },
-  { href: "/import", label: "Import" },
-  { href: "/groups", label: "Groups" },
-  { href: "/campaigns/new", label: "Create campaign" },
-  { href: "/queue", label: "Queue" },
-  { href: "/history", label: "History" },
-  { href: "/analytics", label: "Analytics" },
-  { href: "/settings", label: "Settings" },
-  { href: "/security", label: "Security & audit" },
+const SECTIONS = [
+  {
+    label: "Overview",
+    links: [
+      { href: "/dashboard", label: "Dashboard" },
+      { href: "/analytics", label: "Analytics" },
+    ],
+  },
+  {
+    label: "People",
+    links: [
+      { href: "/contacts", label: "Contacts" },
+      { href: "/import", label: "Import" },
+      { href: "/groups", label: "Groups" },
+    ],
+  },
+  {
+    label: "Send",
+    links: [
+      { href: "/campaigns/new", label: "Create campaign" },
+      { href: "/queue", label: "Queue" },
+      { href: "/history", label: "History" },
+    ],
+  },
+  {
+    label: "Workspace",
+    links: [
+      { href: "/settings", label: "Settings" },
+      { href: "/security", label: "Security & audit" },
+    ],
+  },
 ];
 
 function active(pathname: string, href: string): boolean {
@@ -62,15 +82,20 @@ export function Shell({
           </div>
         </div>
         <nav className="nav" aria-label="Workspace">
-          {LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              data-active={active(pathname, link.href)}
-              onClick={() => setOpen(false)}
-            >
-              {link.label}
-            </Link>
+          {SECTIONS.map((section) => (
+            <div className="nav-section" key={section.label}>
+              <p className="nav-label">{section.label}</p>
+              {section.links.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  data-active={active(pathname, link.href)}
+                  onClick={() => setOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
           ))}
         </nav>
         <div className="sidebar-foot">
@@ -102,7 +127,7 @@ export function Shell({
         </div>
       </aside>
       <div className="main">
-        <div className="row" style={{ marginBottom: "0.8rem" }}>
+        <div className="menu-row">
           <button className="btn btn-secondary menu-btn" type="button" onClick={() => setOpen((value) => !value)}>
             Menu
           </button>
