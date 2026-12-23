@@ -11,6 +11,8 @@ import { lotResale } from '@/lib/bulkLots';
 import { LivePrice, ProductPromos } from '@/components/promo/LivePromo';
 import { formatDate } from '@/lib/utils';
 import { Shield, Package, Calendar, Tag } from 'lucide-react';
+import { productDescription, productTitle } from '@/lib/productSeo';
+import { absoluteUrl } from '@/lib/seo';
 
 interface Props { params: { id: string } }
 
@@ -18,18 +20,15 @@ export async function generateMetadata({ params }: Props) {
   try {
     const p = await getProductBySlug(params.id);
     if (!p) return {};
-    const labels: Record<string, string> = { case: 'Case', etb: 'Elite Trainer Box', upc: 'Ultra Premium Collection', spc: 'Super Premium Collection', bundle: 'Booster Bundle', premium_collection: 'Premium Collection', display_case: 'Display Case', poster_collection: 'Poster Collection', booster_pack: 'Booster Pack', blister: 'Blister Pack', build_battle: 'Build & Battle Box', booster_box: 'Booster Box' };
-    // Lot and single-card names already say what they are.
-    const rawType = ['bulk_lot', 'single_card'].includes(p.product_type) ? '' : (labels[p.product_type] ?? 'Booster Box');
-    // Don't repeat the type when the name already says it ("Delta Reign Elite Trainer Box").
-    const typeLabel = rawType && p.set_name.toLowerCase().includes(rawType.toLowerCase()) ? '' : rawType;
-    const title = `${p.set_name}${typeLabel ? ` ${typeLabel}` : ''} — ${p.language.toUpperCase()}`;
-    const description = `Buy the ${p.set_name}${typeLabel ? ` ${typeLabel}` : ''} (${p.language.toUpperCase()}) sealed and authentic at $${p.our_price_usd.toFixed(2)}. Fast, insured shipping from Apex TCG.`;
+    const title = productTitle(p);
+    const description = productDescription(p);
+    const url = absoluteUrl(`/product/${p.slug}`);
+    const titleText = typeof title === 'string' ? `${title} | Apex TCG` : title.absolute;
     return {
       title,
       description,
-      alternates: { canonical: `https://apextcg.shop/product/${p.slug}` },
-      openGraph: { title, description, url: `https://apextcg.shop/product/${p.slug}`, images: p.image_url ? [{ url: p.image_url }] : [] },
+      alternates: { canonical: url },
+      openGraph: { title: titleText, description, url, images: p.image_url ? [{ url: p.image_url }] : [] },
     };
   } catch { return {}; }
 }

@@ -1,10 +1,13 @@
 import Link from 'next/link';
 import { ShieldCheck, ArrowLeft } from 'lucide-react';
 
-export const metadata = {
-  title: 'Privacy Policy — Apex TCG',
+import { pageSeo } from '@/lib/seo';
+
+export const metadata = pageSeo({
+  title: 'Privacy Policy',
   description: 'How Apex TCG collects, uses and protects your personal information.',
-};
+  path: '/privacy',
+});
 
 const UPDATED = 'September 30, 2026';
 const EMAIL = 'apextradingcardshop@gmail.com';

@@ -4,8 +4,13 @@ import { ProductGrid } from '@/components/product/ProductGrid';
 import { FilterBar } from '@/components/product/FilterBar';
 import { Package2, Tag } from 'lucide-react';
 import type { Brand, Language } from '@/types';
+import { pageSeo } from '@/lib/seo';
 
-export const metadata = { title: 'Booster Cases — Buy 6 Boxes, Save Extra 5%' };
+export const metadata = pageSeo({
+  title: 'Booster Cases — Buy 6 Boxes, Save Extra 5%',
+  description: 'Buy sealed TCG booster cases. Each case holds 6 boxes, with an extra 5% bundle discount.',
+  path: '/cases',
+});
 
 interface Props {
   searchParams: { brand?: Brand; lang?: Language; stock?: string; sort?: string };

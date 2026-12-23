@@ -5,6 +5,7 @@ import { LANGUAGE_META, LANGUAGES } from '@/lib/brands';
 import { ProductGrid } from '@/components/product/ProductGrid';
 import { FilterBar } from '@/components/product/FilterBar';
 import type { Language, Brand, ProductType } from '@/types';
+import { pageSeo } from '@/lib/seo';
 
 interface Props {
   params: { lang: string };
@@ -18,7 +19,11 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props) {
   const meta = LANGUAGE_META[params.lang as Language];
   if (!meta) return {};
-  return { title: `${meta.flag} ${meta.label} TCG Booster Boxes` };
+  return pageSeo({
+    title: `${meta.flag} ${meta.label} TCG Booster Boxes`,
+    description: `Shop sealed ${meta.label} TCG booster boxes and cases from Apex TCG.`,
+    path: `/shop/language/${params.lang}`,
+  });
 }
 
 export default async function LanguagePage({ params, searchParams }: Props) {
@@ -41,7 +46,7 @@ export default async function LanguagePage({ params, searchParams }: Props) {
           <div className="flex items-center gap-4">
             <span className="text-6xl">{meta.flag}</span>
             <div>
-              <h1 className="text-4xl font-bold text-white">{meta.label} Cards</h1>
+              <h1 className="text-4xl font-bold text-white">{meta.label} TCG Booster Boxes</h1>
               <p className="text-muted mt-1">{products.length} sealed boxes & cases</p>
             </div>
           </div>

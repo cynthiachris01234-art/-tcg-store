@@ -1,7 +1,12 @@
 import Link from 'next/link';
 import { Truck, Package, Globe, Clock, Shield, ArrowLeft, Zap } from 'lucide-react';
+import { pageSeo } from '@/lib/seo';
 
-export const metadata = { title: 'Shipping Policy — Apex TCG' };
+export const metadata = pageSeo({
+  title: 'Shipping Policy',
+  description: 'Apex TCG shipping zones, rates, and delivery times for sealed TCG orders.',
+  path: '/shipping',
+});
 
 // ── Shipping zones & rates ────────────────────────────────────────────────────
 

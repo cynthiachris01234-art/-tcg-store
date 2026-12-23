@@ -4,6 +4,7 @@ import { LOT_DISCOUNT_RATE, HALF_CASE_BOXES, LOT_MIN_USD, lotResale } from '@/li
 import { FREE_SHIPPING_THRESHOLD_USD } from '@/lib/shipping';
 import { BRAND_META } from '@/lib/brands';
 import { formatDate } from '@/lib/utils';
+import { pageSeo } from '@/lib/seo';
 import type { Product } from '@/types';
 import { B2BForm } from './B2BForm';
 import { ProfitCalculator } from './ProfitCalculator';
@@ -16,11 +17,12 @@ import {
 // to buy in bulk. Pricing figures come from the live bulk lots (lib/bulkLots.ts).
 export const revalidate = 300;
 
-export const metadata = {
+export const metadata = pageSeo({
   title: 'B2B Wholesale — Start Your TCG Business',
   description:
     'Wholesale sealed Pokémon, One Piece, Lorcana and Magic for resellers, card shops and new TCG businesses. Wholesale orders from $2,000, mixed sets for your budget, free insured US shipping and fast WhatsApp support.',
-};
+  path: '/wholesale',
+});
 
 const WHATSAPP = '13322728148';
 const usd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;

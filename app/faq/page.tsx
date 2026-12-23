@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { JsonLd } from '@/components/JsonLd';
 import { ChevronDown } from 'lucide-react';
+import { pageSeo } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageSeo({
   title: 'FAQ — Frequently Asked Questions',
   description: 'Answers to common questions about buying sealed Pokémon, One Piece, MTG, and Yu-Gi-Oh! booster boxes from Apex TCG — pricing, shipping, payment, authenticity, and more.',
-  alternates: { canonical: 'https://apextcg.shop/faq' },
-};
+  path: '/faq',
+});
 
 const FAQS = [
   {
