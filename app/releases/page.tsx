@@ -4,8 +4,13 @@ import { formatDate, daysUntil } from '@/lib/utils';
 import Link from 'next/link';
 import { Calendar, Clock } from 'lucide-react';
 import type { Product } from '@/types';
+import { pageSeo } from '@/lib/seo';
 
-export const metadata = { title: 'New Releases Calendar' };
+export const metadata = pageSeo({
+  title: 'New Releases Calendar',
+  description: 'Upcoming sealed TCG booster boxes and cases. Pre-order new releases from Apex TCG.',
+  path: '/releases',
+});
 
 function groupByMonth(products: Product[]) {
   return products.reduce<Record<string, Product[]>>((acc, p) => {

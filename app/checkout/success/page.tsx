@@ -8,7 +8,7 @@ import { BachsConfirm } from '@/components/checkout/BachsConfirm';
 import { BoldConfirm } from '@/components/checkout/BoldConfirm';
 import { WhatsAppConfirm } from '@/components/checkout/WhatsAppConfirm';
 
-export const metadata = { title: 'Order Confirmed — Apex TCG' };
+export const metadata = { title: 'Order Confirmed' };
 
 const METHOD_LABELS: Record<string, { icon: string; label: string; detail: string; isPaid?: boolean }> = {
   card:     { icon: '💳', label: 'Credit / Debit Card', detail: 'Payment confirmed — your order is being processed', isPaid: true },

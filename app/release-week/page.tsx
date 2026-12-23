@@ -7,14 +7,16 @@ import { ProductCard } from '@/components/product/ProductCard';
 import { SaleCountdown } from '@/components/promo/LivePromo';
 import { CalendarClock, Gift, Truck, Zap } from 'lucide-react';
 import type { Product } from '@/types';
+import { pageSeo } from '@/lib/seo';
 
 export const revalidate = 300;
 
-export const metadata = {
+export const metadata = pageSeo({
   title: 'Release Week — Pre-Order This Week’s New TCG Sets, 10% Off',
   description:
     'New this week: One Piece Extra Booster Heroines Edition Vol.2 (EB05) and Riftbound Radiance. Pre-order now for 10% off — ships on release day.',
-};
+  path: '/release-week',
+});
 
 const SALE = FLASH_SALES.find(s => s.id === 'release-week-2026-10-30')!;
 

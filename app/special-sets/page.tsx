@@ -1,8 +1,15 @@
 import { getMockProducts } from '@/lib/mock-data';
 import { ProductGrid } from '@/components/product/ProductGrid';
 import { Star } from 'lucide-react';
+import { pageSeo } from '@/lib/seo';
 
 export const revalidate = 3600;
+
+export const metadata = pageSeo({
+  title: 'Special Sets — Rare and Collector Pokémon TCG',
+  description: 'Rare vintage boxes, premium ETBs, and collector-grade Pokémon sets, sorted by value.',
+  path: '/special-sets',
+});
 
 const SPECIAL_SET_IDS = [
   'poke-jungle-1st-en-box',

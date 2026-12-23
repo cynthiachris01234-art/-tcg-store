@@ -19,7 +19,7 @@ export function LotCollage({
         const isLast = i === shown.length - 1 && extra > 0;
         return (
           <div key={i} className="relative bg-black/30 rounded-lg overflow-hidden flex items-center justify-center">
-            <img src={src} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain p-1" />
+            <img src={src} alt={label ? `${label} product ${i + 1}` : `Sealed product ${i + 1}`} loading="lazy" decoding="async" className="w-full h-full object-contain p-1" />
             {isLast && (
               <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
                 <span className="text-white font-black text-lg">+{extra + 1}</span>

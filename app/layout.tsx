@@ -37,12 +37,17 @@ export const metadata: Metadata = {
   authors: [{ name: 'Apex TCG', url: 'https://apextcg.shop' }],
   creator: 'Apex TCG',
   publisher: 'Apex TCG',
-  alternates: { canonical: 'https://apextcg.shop' },
+  icons: {
+    icon: [
+      { url: '/favicon.ico' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
+    ],
+    apple: '/apple-touch-icon.png',
+  },
   openGraph: {
     siteName: 'Apex TCG',
     type: 'website',
     locale: 'en_US',
-    url: 'https://apextcg.shop',
     title: 'Apex TCG — Sealed Pokémon, One Piece & MTG Boxes',
     description: 'Buy 100% sealed Pokémon, One Piece, MTG, and Yu-Gi-Oh! booster boxes and cases. Free shipping available.',
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Apex TCG — Sealed TCG Store' }],
@@ -89,6 +94,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           name: 'Apex TCG',
           url: 'https://apextcg.shop',
           logo: 'https://apextcg.shop/logo.png',
+          image: 'https://apextcg.shop/og-image.png',
           description: 'Sealed Pokémon, One Piece, MTG, and Yu-Gi-Oh! booster boxes and cases.',
           contactPoint: {
             '@type': 'ContactPoint',

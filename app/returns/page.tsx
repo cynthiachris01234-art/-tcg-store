@@ -1,7 +1,12 @@
 import Link from 'next/link';
 import { RefreshCw, ArrowLeft, CheckCircle, XCircle, AlertTriangle, Package } from 'lucide-react';
+import { pageSeo } from '@/lib/seo';
 
-export const metadata = { title: 'Returns & Refunds — Apex TCG' };
+export const metadata = pageSeo({
+  title: 'Returns & Refunds',
+  description: 'Apex TCG returns and refunds policy for damaged, incorrect, or sealed orders.',
+  path: '/returns',
+});
 
 export default function ReturnsPage() {
   return (

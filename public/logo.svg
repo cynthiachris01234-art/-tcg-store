@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 56" fill="none">
+  <g>
+    <polygon points="22,4 36,40 28,40 22,24 16,40 8,40" fill="url(#apexGold)"/>
+    <line x1="13" y1="31" x2="31" y2="31" stroke="url(#apexGold)" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="22" cy="22" r="19" stroke="url(#apexGoldBorder)" stroke-width="2" fill="none"/>
+  </g>
+  <text x="50" y="28" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="22" letter-spacing="1" fill="url(#apexSilver)">APEX</text>
+  <text x="51" y="46" font-family="Arial Black, Arial, sans-serif" font-weight="800" font-size="13" letter-spacing="5" fill="url(#apexGoldText)">— TCG —</text>
+  <defs>
+    <linearGradient id="apexGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F0CC6A"/>
+      <stop offset="50%" stop-color="#C8962A"/>
+      <stop offset="100%" stop-color="#8B6418"/>
+    </linearGradient>
+    <linearGradient id="apexGoldBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E5B84D"/>
+      <stop offset="50%" stop-color="#C8962A"/>
+      <stop offset="100%" stop-color="#6B4C10"/>
+    </linearGradient>
+    <linearGradient id="apexSilver" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#D0D0D8"/>
+      <stop offset="100%" stop-color="#909098"/>
+    </linearGradient>
+    <linearGradient id="apexGoldText" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#E5B84D"/>
+      <stop offset="100%" stop-color="#C8962A"/>
+    </linearGradient>
+  </defs>
+</svg>

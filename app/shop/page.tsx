@@ -5,6 +5,7 @@ import { ProductGrid } from '@/components/product/ProductGrid';
 import { FilterBar } from '@/components/product/FilterBar';
 import { Search } from 'lucide-react';
 import type { Brand, Language, ProductType } from '@/types';
+import { pageSeo } from '@/lib/seo';
 
 interface Props {
   searchParams: { q?: string; brand?: Brand; lang?: Language; type?: ProductType; stock?: string; sort?: string };
@@ -12,13 +13,13 @@ interface Props {
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const q = searchParams.q;
-  return {
+  return pageSeo({
     title: q ? `Search: "${q}"` : 'All Products',
     description: q
       ? `Search results for "${q}" — sealed Pokémon, One Piece, MTG, and Yu-Gi-Oh! booster boxes.`
       : 'Browse all sealed TCG booster boxes and cases — Pokémon, One Piece, MTG, and Yu-Gi-Oh!',
-    alternates: { canonical: 'https://apextcg.shop/shop' },
-  };
+    path: '/shop',
+  });
 }
 
 export default async function ShopPage({ searchParams }: Props) {

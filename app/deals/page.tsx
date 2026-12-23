@@ -12,16 +12,18 @@ import { FREE_SHIPPING_THRESHOLD_USD } from '@/lib/shipping';
 import { isComingSoon, formatDate } from '@/lib/utils';
 import { Flame, Clock, Layers, Package, Gift, Truck, ShieldCheck, MessageCircle, Boxes } from 'lucide-react';
 import type { Product } from '@/types';
+import { pageSeo } from '@/lib/seo';
 
 // Prices, stock and savings below all come from the live catalog and the same
 // pricing code used at checkout, so what's shown here is what customers pay.
 export const revalidate = 300;
 
-export const metadata = {
+export const metadata = pageSeo({
   title: 'Bulk Deals — Mixed-Set Sealed TCG at Wholesale-Friendly Prices',
   description:
     'Mix any sets and save: 10% off every 2nd booster box or ETB, extra 5% on orders with a case, a free booster pack over $250 and free US shipping over $1,000. Authentic sealed Pokémon, One Piece, Lorcana and Magic.',
-};
+  path: '/deals',
+});
 
 const BRANDS = ['pokemon', 'onepiece', 'lorcana', 'mtg'] as const;
 const WHATSAPP = '13322728148';

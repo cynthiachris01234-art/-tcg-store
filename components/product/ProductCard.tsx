@@ -118,7 +118,7 @@ export function ProductCard({ product, className, priority = false }: Props) {
           ) : (
           <Image
             src={imgSrc}
-            alt={`${product.set_name} ${product.product_type === 'case' ? 'Case' : 'Booster Box'}`}
+            alt={product.set_name}
             fill
             priority={priority}
             className="object-contain p-4 transition-transform duration-500 group-hover:scale-105"

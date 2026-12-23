@@ -6,14 +6,16 @@ import { ProductCard } from '@/components/product/ProductCard';
 import { SaleCountdown } from '@/components/promo/LivePromo';
 import { Flame, TrendingUp, Gift, Layers, Truck } from 'lucide-react';
 import type { Product } from '@/types';
+import { pageSeo } from '@/lib/seo';
 
 export const revalidate = 300;
 
-export const metadata = {
+export const metadata = pageSeo({
   title: 'Most Wanted Sale — The Most-Demanded Sealed TCG Products, 10% Off',
   description:
     'The most-demanded booster boxes, ETBs and bundles in every game — Pokémon, One Piece, Magic, Lorcana, Riftbound, Yu-Gi-Oh!, Star Wars Unlimited, Digimon and Dragon Ball — 10% off for one week.',
-};
+  path: '/most-wanted',
+});
 
 const SALE = FLASH_SALES.find(s => s.id === 'most-wanted-2026-10')!;
 const nyDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' });

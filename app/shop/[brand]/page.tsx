@@ -5,6 +5,7 @@ import { BRAND_META, BRANDS } from '@/lib/brands';
 import { ProductGrid } from '@/components/product/ProductGrid';
 import { FilterBar } from '@/components/product/FilterBar';
 import type { Brand, Language, ProductType } from '@/types';
+import { pageSeo } from '@/lib/seo';
 
 interface Props {
   params: { brand: string };
@@ -24,16 +25,11 @@ export async function generateMetadata({ params }: Props) {
     mtg:      'Shop sealed Magic: The Gathering booster boxes including Final Fantasy, Tarkir Dragonstorm, TMNT, and more.',
     yugioh:   'Shop sealed Yu-Gi-Oh! booster boxes in English and Japanese.',
   };
-  return {
+  return pageSeo({
     title: `${meta.name} Booster Boxes & Cases`,
     description: descriptions[params.brand] ?? `Shop sealed ${meta.name} products.`,
-    alternates: { canonical: `https://apextcg.shop/shop/${params.brand}` },
-    openGraph: {
-      title: `${meta.name} Booster Boxes & Cases — Apex TCG`,
-      description: descriptions[params.brand] ?? `Shop sealed ${meta.name} products.`,
-      url: `https://apextcg.shop/shop/${params.brand}`,
-    },
-  };
+    path: `/shop/${params.brand}`,
+  });
 }
 
 export default async function BrandPage({ params, searchParams }: Props) {
@@ -57,7 +53,7 @@ export default async function BrandPage({ params, searchParams }: Props) {
           style={{ background: `radial-gradient(ellipse at 50% 0%, ${meta.primaryColor}20 0%, transparent 70%)` }} />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-4xl font-bold mb-2" style={{ color: meta.primaryColor }}>
-            {meta.name}
+            {meta.name} Booster Boxes & Cases
           </h1>
           <p className="text-muted">{meta.tagline} · Booster Boxes & Cases</p>
           <p className="text-sm mt-2" style={{ color: meta.primaryColor }}>

@@ -3,11 +3,13 @@ import { ArrowLeft, Mail, Phone, Clock, MessageCircle } from 'lucide-react';
 import { FaWhatsapp, FaInstagram, FaFacebook, FaTelegram } from 'react-icons/fa6';
 import { SiTiktok } from 'react-icons/si';
 import { ContactForm } from './ContactForm';
+import { pageSeo } from '@/lib/seo';
 
-export const metadata = {
-  title: 'Contact Us — Apex TCG',
+export const metadata = pageSeo({
+  title: 'Contact Us',
   description: 'Get in touch with Apex TCG by WhatsApp, phone, email or social media. We usually reply within 2 hours.',
-};
+  path: '/contact',
+});
 
 const CHANNELS = [
   { icon: FaWhatsapp, label: 'WhatsApp', value: '+1 (332) 272-8148', href: 'https://wa.me/13322728148', color: '#25D366', note: 'Fastest reply' },
