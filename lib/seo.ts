@@ -31,6 +31,9 @@ export function pageSeo({
       title,
       ...(description ? { description } : {}),
       url,
+      siteName: 'Apex TCG',
+      type: 'website',
+      images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'Apex TCG — Sealed TCG Store' }],
     },
     ...(index
       ? {}
